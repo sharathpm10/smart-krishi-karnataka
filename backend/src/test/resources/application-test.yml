@@ -8,3 +8,8 @@ spring:
     password: ""
 app:
   ml-service-url: http://localhost:1   # nothing listens here: ML must show DOWN
+  security:
+    jwt-secret: test-only-secret-that-is-at-least-32-bytes-long
+    admin-phone: "9000000001"
+    admin-password: AdminPass2026
+    admin-name: Test Admin

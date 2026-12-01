@@ -1,32 +1,86 @@
 /**
  * The ONE place where the frontend talks to the backend.
- * In development, VITE_API_BASE_URL is empty, so we call "/api/..." on the same
- * origin (localhost:5173) and the Vite proxy forwards it to Spring Boot (localhost:8080).
+ * - Adds the login token (JWT) to every request.
+ * - Turns backend errors into ApiError with a translatable "code".
+ * In development VITE_API_BASE_URL is empty and the Vite proxy forwards /api to Spring Boot.
  */
 const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? ''
+const TOKEN_KEY = 'smartkrishi.token'
+
+// ---------- token storage ----------
+// Stored in localStorage so a page refresh keeps you logged in. Trade-off: any script running on
+// this page could read it, so we never use third-party scripts and React escapes all text (XSS protection).
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+}
+
+/** Fired when the backend says the token is no longer valid; AuthContext listens and logs out. */
+export const SESSION_EXPIRED_EVENT = 'smartkrishi:session-expired'
+
+export interface FieldError {
+  field: string
+  code: string
+}
 
 export class ApiError extends Error {
   readonly status: number
+  readonly code: string
+  readonly fieldErrors: FieldError[]
 
-  constructor(status: number, message: string) {
+  constructor(status: number, code: string, message: string, fieldErrors: FieldError[] = []) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
+    this.fieldErrors = fieldErrors
   }
 }
 
-export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { Accept: 'application/json' },
-    signal,
-  })
+export async function apiRequest<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    })
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e
+    throw new ApiError(0, 'NETWORK', 'Network error')
+  }
+
+  if (response.status === 204) return undefined as T
+  const text = await response.text()
+  const data: unknown = text ? safeJson(text) : undefined
+
   if (!response.ok) {
-    throw new ApiError(response.status, `Request to ${path} failed with HTTP ${response.status}`)
+    const err = (data ?? {}) as { code?: string; message?: string; fieldErrors?: FieldError[] }
+    if (response.status === 401 && token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    throw new ApiError(response.status, err.code ?? 'UNKNOWN', err.message ?? `HTTP ${response.status}`, err.fieldErrors ?? [])
   }
-  return (await response.json()) as T
+  return data as T
 }
 
-// ----- Types that mirror the backend's JSON (Java records) -----
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+// ---------- types mirroring the backend JSON ----------
+
+export type Role = 'FARMER' | 'BUYER' | 'TRANSPORTER' | 'ADMIN'
+export type UserStatus = 'ACTIVE' | 'PENDING_VERIFICATION' | 'SUSPENDED' | 'REJECTED'
 
 export interface ComponentStatus {
   status: 'UP' | 'DOWN'
@@ -49,7 +103,101 @@ export interface District {
   nameKn: string
 }
 
+export interface User {
+  id: number
+  fullName: string
+  phone: string
+  email: string | null
+  role: Role
+  status: UserStatus
+  statusNote: string | null
+  preferredLanguage: 'kn' | 'en'
+  districtId: number | null
+  districtNameEn: string | null
+  districtNameKn: string | null
+  createdAt: string
+  lastLoginAt: string | null
+}
+
+export interface AuthResponse {
+  token: string
+  expiresAt: string
+  user: User
+}
+
+export interface RegisterPayload {
+  fullName: string
+  phone: string
+  email?: string
+  password: string
+  role: Exclude<Role, 'ADMIN'>
+  districtId: number
+  preferredLanguage: 'kn' | 'en'
+  village?: string
+  taluk?: string
+  businessName?: string
+  gstNumber?: string
+  apmcLicenseNumber?: string
+  drivingLicenseNumber?: string
+}
+
+export interface FarmerProfile {
+  user: User
+  village: string
+  taluk: string | null
+}
+
+export interface BuyerProfile {
+  user: User
+  businessName: string
+  gstNumber: string | null
+  apmcLicenseNumber: string | null
+}
+
+export interface TransportProfile {
+  user: User
+  drivingLicenseNumber: string
+}
+
+export interface AdminSummary {
+  usersByRole: Record<Role, number>
+  pendingVerification: number
+  suspended: number
+  failedLoginsTotal: number
+}
+
+export interface AuditEntry {
+  id: number
+  userId: number | null
+  action: string
+  targetType: string | null
+  targetId: number | null
+  details: string | null
+  ipAddress: string | null
+  createdAt: string
+}
+
 export const api = {
-  health: (signal?: AbortSignal) => apiGet<HealthResponse>('/api/health', signal),
-  districts: (signal?: AbortSignal) => apiGet<District[]>('/api/districts', signal),
+  health: (signal?: AbortSignal) => apiRequest<HealthResponse>('GET', '/api/health', undefined, signal),
+  districts: (signal?: AbortSignal) => apiRequest<District[]>('GET', '/api/districts', undefined, signal),
+  login: (phone: string, password: string) => apiRequest<AuthResponse>('POST', '/api/auth/login', { phone, password }),
+  register: (payload: RegisterPayload) => apiRequest<AuthResponse>('POST', '/api/auth/register', payload),
+  me: (signal?: AbortSignal) => apiRequest<User>('GET', '/api/auth/me', undefined, signal),
+  farmerProfile: (signal?: AbortSignal) => apiRequest<FarmerProfile>('GET', '/api/farmer/profile', undefined, signal),
+  buyerProfile: (signal?: AbortSignal) => apiRequest<BuyerProfile>('GET', '/api/buyer/profile', undefined, signal),
+  transportProfile: (signal?: AbortSignal) => apiRequest<TransportProfile>('GET', '/api/transport/profile', undefined, signal),
+  adminSummary: (signal?: AbortSignal) => apiRequest<AdminSummary>('GET', '/api/admin/summary', undefined, signal),
+  adminUsers: (status?: UserStatus, signal?: AbortSignal) =>
+    apiRequest<User[]>('GET', `/api/admin/users${status ? `?status=${status}` : ''}`, undefined, signal),
+  adminSetStatus: (id: number, status: UserStatus, note?: string) =>
+    apiRequest<User>('PATCH', `/api/admin/users/${id}/status`, { status, note }),
+  adminAuditLogs: (signal?: AbortSignal) => apiRequest<AuditEntry[]>('GET', '/api/admin/audit-logs', undefined, signal),
+}
+
+/** Where each role lands after logging in. */
+export const DASHBOARD_PATH: Record<Role, string> = {
+  FARMER: '/farmer',
+  BUYER: '/buyer',
+  TRANSPORTER: '/transport',
+  ADMIN: '/admin',
 }

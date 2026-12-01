@@ -3,9 +3,9 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 1 starter.** All parts are connected (React → Spring Boot → MySQL,
-> plus an optional Python ML service). There is no login, market data or
-> recommendation engine yet. Those come in Phases 2–6.
+> **Status: Phase 2.** Registration and login (JWT, BCrypt), four roles with their own
+> dashboards, admin verification, audit log and a full Kannada/English interface.
+> Market data and the net-return engine come in Phases 3–4.
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -15,13 +15,22 @@ recommendation and farmer–buyer–transport connectivity platform for Karnatak
 | `ml-service/` | Python, FastAPI | 8000 | `.\.venv\Scripts\activate` then `uvicorn app.main:app --reload --port 8000` |
 | MySQL 8 | database `smart_krishi` | 3306 | runs as a Windows service |
 
-Step-by-step instructions: **`docs/guides/02-phase1-connect-frontend-backend.md`**.
+Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (Phase 1)
+and **`docs/guides/03-phase2-auth-roles.md`** (Phase 2).
 
 ## API so far
 | Method | URL | What it returns |
 |---|---|---|
 | GET | `/api/health` | Backend, database and ML service status |
 | GET | `/api/districts` | Karnataka districts (English + Kannada) from MySQL |
+| POST | `/api/auth/register` | Create a Farmer, Buyer or Transport account (public) |
+| POST | `/api/auth/login` | Phone + password → login token (public) |
+| GET | `/api/auth/me` | The logged-in user (any role) |
+| GET | `/api/farmer/profile` | Farmer's own profile (FARMER) |
+| GET | `/api/buyer/profile` | Buyer's own profile (BUYER) |
+| GET | `/api/transport/profile` | Transporter's own profile (TRANSPORTER) |
+| GET | `/api/admin/summary`, `/api/admin/users`, `/api/admin/audit-logs` | Admin data (ADMIN) |
+| PATCH | `/api/admin/users/{id}/status` | Verify, reject, suspend or re-activate a user (ADMIN) |
 
 ## Tests
 - Backend: `cd backend` → `.\mvnw.cmd test` (uses an in-memory database, MySQL not needed)

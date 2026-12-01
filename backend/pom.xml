@@ -13,7 +13,7 @@
 
     <groupId>com.smartkrishi</groupId>
     <artifactId>smart-krishi-backend</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <name>smart-krishi-backend</name>
     <description>Smart Krishi – Karnataka: REST API backend</description>
 
@@ -36,6 +36,15 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- Security: password hashing, role-based access, JWT login tokens -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
         <!-- Versioned database migrations -->
         <dependency>
@@ -62,6 +71,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- In-memory database so tests run without MySQL -->

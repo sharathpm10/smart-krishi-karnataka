@@ -1,0 +1,30 @@
+import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api } from '../../lib/api'
+import { useApi } from '../../lib/useApi'
+import { useErrorMessage } from '../../components/ui'
+import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, LoadingOrError } from './DashboardParts'
+
+/** Kept deliberately simple: big text, few choices. */
+export function FarmerDashboard() {
+  const { t } = useTranslation()
+  const errorMessage = useErrorMessage()
+  const load = useCallback((s: AbortSignal) => api.farmerProfile(s), [])
+  const { state, retry } = useApi(load)
+
+  if (state.kind !== 'success')
+    return <LoadingOrError kind={state.kind} message={state.kind === 'error' ? errorMessage(state.error) : undefined} onRetry={retry} />
+  const p = state.data
+  return (
+    <div className="space-y-6">
+      <DashboardHeader user={p.user} />
+      <AccountCard user={p.user} rows={[[t('dashboard.village'), p.village], [t('dashboard.taluk'), p.taluk]]} />
+      <ComingSoonGrid>
+        <ComingSoonCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} phase={3} />
+        <ComingSoonCard icon="🧮" title={t('dashboard.farmer.compare')} text={t('dashboard.farmer.compareText')} phase={4} />
+        <ComingSoonCard icon="🌾" title={t('dashboard.farmer.listings')} text={t('dashboard.farmer.listingsText')} phase={5} />
+        <ComingSoonCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} phase={7} />
+      </ComingSoonGrid>
+    </div>
+  )
+}
