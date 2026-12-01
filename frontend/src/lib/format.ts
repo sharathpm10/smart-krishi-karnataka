@@ -24,3 +24,15 @@ export function formatDate(isoDate: string, language: string, withYear = true): 
     ...(withYear ? { year: 'numeric' } : {}),
   })
 }
+
+const quintal = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
+
+/** 12.5 -> "12.5" ; quantities can have up to 2 decimals. */
+export function formatQuantity(value: number): string {
+  return quintal.format(value)
+}
+
+/** A timestamp from the API ("2026-12-01T10:15:00Z") in the user's local time. */
+export function formatDateTime(iso: string, language: string): string {
+  return new Date(iso).toLocaleString(localeOf(language), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+}

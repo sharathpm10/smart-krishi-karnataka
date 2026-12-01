@@ -18,6 +18,20 @@ public class AuditService {
     public static final String PRICES_IMPORTED = "PRICES_IMPORTED";
     public static final String PRICE_IMPORT_UNDONE = "PRICE_IMPORT_UNDONE";
     public static final String MARKET_LOCATION_CHANGED = "MARKET_LOCATION_CHANGED";
+    public static final String LISTING_CREATED = "LISTING_CREATED";
+    public static final String LISTING_WITHDRAWN = "LISTING_WITHDRAWN";
+    public static final String OFFER_MADE = "OFFER_MADE";
+    public static final String OFFER_COUNTERED = "OFFER_COUNTERED";
+    public static final String OFFER_ACCEPTED = "OFFER_ACCEPTED";
+    public static final String OFFER_REJECTED = "OFFER_REJECTED";
+    public static final String OFFER_WITHDRAWN = "OFFER_WITHDRAWN";
+    public static final String ORDER_CANCELLED = "ORDER_CANCELLED";
+    public static final String ORDER_DELIVERED = "ORDER_DELIVERED";
+    public static final String VEHICLE_ADDED = "VEHICLE_ADDED";
+    public static final String TRANSPORT_REQUESTED = "TRANSPORT_REQUESTED";
+    public static final String TRANSPORT_CANCELLED = "TRANSPORT_CANCELLED";
+    public static final String TRANSPORT_ACCEPTED = "TRANSPORT_ACCEPTED";
+    public static final String TRANSPORT_STATUS_CHANGED = "TRANSPORT_STATUS_CHANGED";
 
     private final AuditLogRepository repository;
 

@@ -22,7 +22,8 @@ export function FarmerDashboard() {
       <ComingSoonGrid>
         <FeatureLinkCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} to="/prices" />
         <FeatureLinkCard icon="🧮" title={t('dashboard.farmer.compare')} text={t('dashboard.farmer.compareText')} to="/net-return" cta={t('dashboard.openCalculator')} />
-        <ComingSoonCard icon="🌾" title={t('dashboard.farmer.listings')} text={t('dashboard.farmer.listingsText')} phase={5} />
+        <FeatureLinkCard icon="🌾" title={t('dashboard.farmer.listings')} text={t('dashboard.farmer.listingsText')} to="/farmer/listings" cta={t('nav.listings')} />
+        <FeatureLinkCard icon="📦" title={t('dashboard.orders')} text={t('dashboard.ordersText')} to="/orders" cta={t('nav.orders')} />
         <ComingSoonCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} phase={7} />
       </ComingSoonGrid>
     </div>

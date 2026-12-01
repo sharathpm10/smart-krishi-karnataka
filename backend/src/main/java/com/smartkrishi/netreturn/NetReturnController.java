@@ -35,7 +35,7 @@ public class NetReturnController {
      * DEFAULT ASSUMPTIONS. These are illustrative starting values, NOT official rates.
      * The form shows them and the farmer should replace them with local rates.
      */
-    static final List<VehiclePreset> VEHICLES = List.of(
+    public static final List<VehiclePreset> VEHICLES = List.of(
             new VehiclePreset("PICKUP", 15, 22),      // pickup / tempo, about 1.5 tonnes
             new VehiclePreset("MINI_TRUCK", 40, 32),  // about 4 tonnes
             new VehiclePreset("TRUCK", 90, 45));      // about 9 tonnes

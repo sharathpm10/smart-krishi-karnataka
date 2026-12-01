@@ -3,11 +3,13 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 4.** Registration and login (JWT, BCrypt), four roles, admin verification,
+> **Status: Phase 5.** Registration and login (JWT, BCrypt), four roles, admin verification,
 > audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
 > prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
 > and an explainable net-return calculator that compares markets after transport, loading,
-> fees and commission, with OSRM road distances or a clearly labelled estimate (Phase 4).
+> fees and commission, with OSRM road distances or a clearly labelled estimate (Phase 4);
+> crop listings, turn-based offers between farmers and verified buyers, orders that never
+> oversell, and transport requests with a fixed, transparent fare for verified transporters (Phase 5).
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -20,7 +22,8 @@ recommendation and farmer–buyer–transport connectivity platform for Karnatak
 Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (Phase 1)
 , `docs/guides/03-phase2-auth-roles.md` (Phase 2)
 `docs/guides/04-phase3-market-prices.md` (Phase 3)
-and **`docs/guides/05-phase4-net-return.md`** (Phase 4).
+`docs/guides/05-phase4-net-return.md` (Phase 4)
+and **`docs/guides/06-phase5-listings-orders-transport.md`** (Phase 5).
 
 ## API so far
 | Method | URL | What it returns |
@@ -45,6 +48,21 @@ and **`docs/guides/05-phase4-net-return.md`** (Phase 4).
 | POST | `/api/net-return/estimate` | Markets ranked by estimated net return, with a full cost breakdown |
 | PUT | `/api/farmer/location` | Farmer saves their farm location (FARMER) |
 | PUT | `/api/admin/markets/{id}/location` | Correct a market's location (ADMIN) |
+| GET / POST | `/api/farmer/listings` | My crop listings / create one (FARMER) |
+| POST | `/api/farmer/listings/{id}/withdraw` | Withdraw a listing; closes its open offers (FARMER) |
+| GET | `/api/buyer/listings?cropId=&districtId=` | Open listings with quantity left (BUYER) |
+| POST | `/api/buyer/listings/{id}/offers` | Make an offer (verified BUYER) |
+| GET | `/api/offers` | My negotiations, with history and whose turn it is (FARMER, BUYER) |
+| POST | `/api/offers/{id}/counter`, `/accept`, `/reject`, `/withdraw` | Negotiation moves (turn-based; withdraw is buyer only) |
+| GET | `/api/orders`, `/api/orders/{id}` | My orders, with the other side's phone and the transport (FARMER, BUYER) |
+| POST | `/api/orders/{id}/cancel`, `/api/orders/{id}/delivered` | Cancel before pickup / buyer confirms delivery |
+| POST | `/api/orders/{id}/transport` | Request transport; fare = trips × km × rate, fixed now |
+| POST | `/api/transport-requests/{id}/cancel` | Cancel a transport request before pickup |
+| GET / POST | `/api/transport/vehicles` | My vehicles / add one (TRANSPORTER) |
+| GET | `/api/transport/requests/open` | Open trips, without phones or exact points (verified TRANSPORTER) |
+| POST | `/api/transport/requests/{id}/accept` | Take a trip with one of my vehicles (only one transporter wins) |
+| GET | `/api/transport/jobs` | My trips with contacts and a map link (TRANSPORTER) |
+| POST | `/api/transport/jobs/{id}/picked-up`, `/delivered` | Trip status (TRANSPORTER) |
 
 ## Tests
 - Backend: `cd backend` → `.\mvnw.cmd test` (uses an in-memory database, MySQL not needed)

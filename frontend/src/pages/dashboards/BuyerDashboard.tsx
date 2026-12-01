@@ -27,9 +27,9 @@ export function BuyerDashboard() {
       />
       <ComingSoonGrid>
         <FeatureLinkCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} to="/prices" />
-        <ComingSoonCard icon="📝" title={t('dashboard.buyer.requirements')} text={t('dashboard.buyer.requirementsText')} phase={5} />
-        <ComingSoonCard icon="🔍" title={t('dashboard.buyer.listings')} text={t('dashboard.buyer.listingsText')} phase={5} />
-        <ComingSoonCard icon="🤝" title={t('dashboard.buyer.offers')} text={t('dashboard.buyer.offersText')} phase={5} />
+        <FeatureLinkCard icon="🔍" title={t('dashboard.buyer.listings')} text={t('dashboard.buyer.listingsText')} to="/buyer/market" cta={t('nav.market')} />
+        <FeatureLinkCard icon="📦" title={t('dashboard.orders')} text={t('dashboard.ordersText')} to="/orders" cta={t('nav.orders')} />
+        <ComingSoonCard icon="🎯" title={t('dashboard.buyer.matching')} text={t('dashboard.buyer.matchingText')} phase={6} />
       </ComingSoonGrid>
     </div>
   )

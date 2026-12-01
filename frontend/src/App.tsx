@@ -13,6 +13,10 @@ import { AdminDashboard } from './pages/dashboards/AdminDashboard'
 import { PricesPage } from './pages/prices/PricesPage'
 import { AdminPricesPage } from './pages/prices/AdminPricesPage'
 import { NetReturnPage } from './pages/netreturn/NetReturnPage'
+import { FarmerListingsPage } from './pages/trade/FarmerListingsPage'
+import { MarketplacePage } from './pages/trade/MarketplacePage'
+import { OrdersPage } from './pages/trade/OrdersPage'
+import { TransporterTripsPage } from './pages/transport/TransporterTripsPage'
 
 /** All pages of the app. Each dashboard is only for its own role. */
 const router = createBrowserRouter([
@@ -29,6 +33,10 @@ const router = createBrowserRouter([
       { path: '/admin/prices', element: <RequireRole role="ADMIN"><AdminPricesPage /></RequireRole> },
       { path: '/prices', element: <RequireRole><PricesPage /></RequireRole> },
       { path: '/net-return', element: <RequireRole><NetReturnPage /></RequireRole> },
+      { path: '/farmer/listings', element: <RequireRole role="FARMER"><FarmerListingsPage /></RequireRole> },
+      { path: '/buyer/market', element: <RequireRole role="BUYER"><MarketplacePage /></RequireRole> },
+      { path: '/orders', element: <RequireRole roles={['FARMER', 'BUYER']}><OrdersPage /></RequireRole> },
+      { path: '/transport/trips', element: <RequireRole role="TRANSPORTER"><TransporterTripsPage /></RequireRole> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

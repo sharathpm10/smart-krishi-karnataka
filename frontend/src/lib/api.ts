@@ -384,6 +384,173 @@ export interface EstimateResponse {
   anyDemo: boolean
 }
 
+// ---------- Phase 5: listings, offers, orders, transport ----------
+
+export type QualityGrade = 'A' | 'B' | 'C' | 'UNGRADED'
+export type VehicleType = 'PICKUP' | 'MINI_TRUCK' | 'TRUCK'
+
+export interface CreateListingPayload {
+  cropId: number
+  variety?: string
+  qualityGrade: QualityGrade
+  quantityQuintal: number
+  askingPrice?: number
+  availableFrom: string
+  village: string
+  notes?: string
+}
+
+/** Quantities in quintal, prices in Rs per quintal. */
+export interface Listing {
+  id: number
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  variety: string | null
+  qualityGrade: QualityGrade
+  quantityQuintal: number
+  remainingQuintal: number
+  askingPrice: number | null
+  availableFrom: string
+  village: string
+  districtNameEn: string
+  districtNameKn: string
+  notes: string | null
+  status: 'OPEN' | 'SOLD' | 'WITHDRAWN'
+  farmerName: string
+  createdAt: string
+  openOffers: number
+  myOpenOfferId: number | null
+}
+
+export interface OfferTerms {
+  pricePerQuintal: number
+  quantityQuintal: number
+  message?: string
+}
+
+export interface OfferEvent {
+  actor: 'BUYER' | 'FARMER' | 'SYSTEM'
+  action: 'OFFER' | 'COUNTER' | 'ACCEPT' | 'REJECT' | 'WITHDRAW' | 'CLOSE'
+  pricePerQuintal: number | null
+  quantityQuintal: number | null
+  message: string | null
+  createdAt: string
+}
+
+export interface Offer {
+  id: number
+  listingId: number
+  cropNameEn: string
+  cropNameKn: string
+  variety: string | null
+  qualityGrade: QualityGrade
+  village: string
+  districtNameEn: string
+  districtNameKn: string
+  listingRemaining: number
+  askingPrice: number | null
+  listingStatus: Listing['status']
+  farmerName: string
+  buyerName: string
+  buyerBusiness: string | null
+  pricePerQuintal: number
+  quantityQuintal: number
+  totalAmount: number
+  lastActionBy: 'BUYER' | 'FARMER'
+  status: 'OPEN' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN' | 'CLOSED'
+  myTurn: boolean
+  orderId: number | null
+  updatedAt: string
+  events: OfferEvent[]
+}
+
+export interface TransportSummary {
+  id: number
+  status: 'OPEN' | 'ACCEPTED' | 'PICKED_UP' | 'DELIVERED' | 'CANCELLED'
+  vehicleType: VehicleType
+  trips: number
+  distanceKm: number
+  distanceMethod: 'OSRM_ROAD' | 'ESTIMATE'
+  ratePerKm: number
+  fare: number
+  dropLabel: string
+  transporterName: string | null
+  transporterPhone: string | null
+  vehicleRegistration: string | null
+}
+
+export interface Order {
+  id: number
+  listingId: number
+  cropNameEn: string
+  cropNameKn: string
+  variety: string | null
+  qualityGrade: QualityGrade
+  quantityQuintal: number
+  pricePerQuintal: number
+  totalAmount: number
+  status: 'CONFIRMED' | 'DELIVERED' | 'CANCELLED'
+  cancelReason: string | null
+  village: string
+  districtNameEn: string
+  districtNameKn: string
+  counterpartRole: 'FARMER' | 'BUYER'
+  counterpartName: string
+  counterpartPhone: string
+  counterpartBusiness: string | null
+  createdAt: string
+  transport: TransportSummary | null
+}
+
+export interface TransportRequestPayload {
+  vehicleType: VehicleType
+  ratePerKm: number
+  dropMarketId?: number
+  dropLat?: number
+  dropLng?: number
+  dropLabel?: string
+}
+
+export interface Vehicle {
+  id: number
+  vehicleType: VehicleType
+  registrationNumber: string
+  capacityQuintal: number
+  active: boolean
+}
+
+/** Before accepting, contacts and exact points are null. */
+export interface TransportJob {
+  id: number
+  orderId: number
+  status: TransportSummary['status']
+  cropNameEn: string
+  cropNameKn: string
+  quantityQuintal: number
+  vehicleType: VehicleType
+  trips: number
+  distanceKm: number
+  distanceMethod: 'OSRM_ROAD' | 'ESTIMATE'
+  ratePerKm: number
+  fare: number
+  pickupLabel: string
+  pickupDistrictEn: string
+  pickupDistrictKn: string
+  dropLabel: string
+  createdAt: string
+  pickupLat: number | null
+  pickupLng: number | null
+  dropLat: number | null
+  dropLng: number | null
+  farmerName: string | null
+  farmerPhone: string | null
+  buyerName: string | null
+  buyerPhone: string | null
+  vehicleRegistration: string | null
+  directionsUrl: string | null
+}
+
 export const api = {
   health: (signal?: AbortSignal) => apiRequest<HealthResponse>('GET', '/api/health', undefined, signal),
   districts: (signal?: AbortSignal) => apiRequest<District[]>('GET', '/api/districts', undefined, signal),
@@ -421,6 +588,35 @@ export const api = {
   netReturnEstimate: (req: EstimateRequest) => apiRequest<EstimateResponse>('POST', '/api/net-return/estimate', req),
   saveFarmerLocation: (latitude: number, longitude: number) =>
     apiRequest<{ latitude: number; longitude: number }>('PUT', '/api/farmer/location', { latitude, longitude }),
+  // Phase 5
+  myListings: (signal?: AbortSignal) => apiRequest<Listing[]>('GET', '/api/farmer/listings', undefined, signal),
+  createListing: (p: CreateListingPayload) => apiRequest<Listing>('POST', '/api/farmer/listings', p),
+  withdrawListing: (id: number) => apiRequest<Listing>('POST', `/api/farmer/listings/${id}/withdraw`),
+  browseListings: (cropId?: number, districtId?: number, signal?: AbortSignal) => {
+    const q = new URLSearchParams()
+    if (cropId) q.set('cropId', String(cropId))
+    if (districtId) q.set('districtId', String(districtId))
+    const qs = q.toString()
+    return apiRequest<Listing[]>('GET', `/api/buyer/listings${qs ? `?${qs}` : ''}`, undefined, signal)
+  },
+  makeOffer: (listingId: number, terms: OfferTerms) => apiRequest<Offer>('POST', `/api/buyer/listings/${listingId}/offers`, terms),
+  myOffers: (signal?: AbortSignal) => apiRequest<Offer[]>('GET', '/api/offers', undefined, signal),
+  counterOffer: (id: number, terms: OfferTerms) => apiRequest<Offer>('POST', `/api/offers/${id}/counter`, terms),
+  acceptOffer: (id: number) => apiRequest<Offer>('POST', `/api/offers/${id}/accept`),
+  rejectOffer: (id: number) => apiRequest<Offer>('POST', `/api/offers/${id}/reject`),
+  withdrawOffer: (id: number) => apiRequest<Offer>('POST', `/api/offers/${id}/withdraw`),
+  myOrders: (signal?: AbortSignal) => apiRequest<Order[]>('GET', '/api/orders', undefined, signal),
+  cancelOrder: (id: number, reason?: string) => apiRequest<Order>('POST', `/api/orders/${id}/cancel`, { reason }),
+  orderDelivered: (id: number) => apiRequest<Order>('POST', `/api/orders/${id}/delivered`),
+  requestTransport: (orderId: number, p: TransportRequestPayload) => apiRequest<Order>('POST', `/api/orders/${orderId}/transport`, p),
+  cancelTransport: (id: number) => apiRequest<void>('POST', `/api/transport-requests/${id}/cancel`),
+  myVehicles: (signal?: AbortSignal) => apiRequest<Vehicle[]>('GET', '/api/transport/vehicles', undefined, signal),
+  addVehicle: (v: Omit<Vehicle, 'id' | 'active'>) => apiRequest<Vehicle>('POST', '/api/transport/vehicles', v),
+  openTransportRequests: (signal?: AbortSignal) => apiRequest<TransportJob[]>('GET', '/api/transport/requests/open', undefined, signal),
+  acceptTransport: (id: number, vehicleId: number) => apiRequest<TransportJob>('POST', `/api/transport/requests/${id}/accept`, { vehicleId }),
+  myTransportJobs: (signal?: AbortSignal) => apiRequest<TransportJob[]>('GET', '/api/transport/jobs', undefined, signal),
+  jobPickedUp: (id: number) => apiRequest<TransportJob>('POST', `/api/transport/jobs/${id}/picked-up`),
+  jobDelivered: (id: number) => apiRequest<TransportJob>('POST', `/api/transport/jobs/${id}/delivered`),
 }
 
 /** Where each role lands after logging in. */
