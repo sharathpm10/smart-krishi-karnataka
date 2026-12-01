@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useErrorMessage } from '../../components/ui'
-import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, LoadingOrError } from './DashboardParts'
+import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
 
 export function BuyerDashboard() {
   const { t } = useTranslation()
@@ -26,6 +26,7 @@ export function BuyerDashboard() {
         ]}
       />
       <ComingSoonGrid>
+        <FeatureLinkCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} to="/prices" />
         <ComingSoonCard icon="📝" title={t('dashboard.buyer.requirements')} text={t('dashboard.buyer.requirementsText')} phase={5} />
         <ComingSoonCard icon="🔍" title={t('dashboard.buyer.listings')} text={t('dashboard.buyer.listingsText')} phase={5} />
         <ComingSoonCard icon="🤝" title={t('dashboard.buyer.offers')} text={t('dashboard.buyer.offersText')} phase={5} />

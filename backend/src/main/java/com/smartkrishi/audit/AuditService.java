@@ -15,6 +15,8 @@ public class AuditService {
     public static final String LOGIN_BLOCKED = "LOGIN_BLOCKED";
     public static final String USER_STATUS_CHANGED = "USER_STATUS_CHANGED";
     public static final String ADMIN_CREATED = "ADMIN_CREATED";
+    public static final String PRICES_IMPORTED = "PRICES_IMPORTED";
+    public static final String PRICE_IMPORT_UNDONE = "PRICE_IMPORT_UNDONE";
 
     private final AuditLogRepository repository;
 

@@ -24,7 +24,9 @@ export function AppLayout() {
           <nav className="flex flex-wrap items-center gap-1 sm:gap-2" aria-label="Main">
             {user ? (
               <>
-                <NavLink to={DASHBOARD_PATH[user.role]} className={linkClass}>{t('nav.dashboard')}</NavLink>
+                <NavLink to={DASHBOARD_PATH[user.role]} end className={linkClass}>{t('nav.dashboard')}</NavLink>
+                <NavLink to="/prices" className={linkClass}>{t('nav.prices')}</NavLink>
+                {user.role === 'ADMIN' && <NavLink to="/admin/prices" className={linkClass}>{t('nav.priceData')}</NavLink>}
                 <span className="hidden px-2 text-sm text-green-100 sm:inline">
                   {user.fullName} · {t(`roles.${user.role}`)}
                 </span>

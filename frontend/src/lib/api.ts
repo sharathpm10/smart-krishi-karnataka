@@ -40,7 +40,9 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData
+  // For file uploads (FormData) the browser sets Content-Type itself, including the boundary.
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
 
@@ -49,7 +51,7 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal,
     })
   } catch (e) {
@@ -177,6 +179,122 @@ export interface AuditEntry {
   createdAt: string
 }
 
+// ---------- Phase 3: crops, markets, prices ----------
+
+export interface Crop {
+  id: number
+  code: string
+  nameEn: string
+  nameKn: string
+  category: string
+  unit: string
+}
+
+export interface Market {
+  id: number
+  code: string
+  nameEn: string
+  nameKn: string
+  marketType: string
+  districtId: number
+  districtNameEn: string
+  districtNameKn: string
+}
+
+export interface PriceSource {
+  id: number
+  code: string
+  name: string
+  website: string | null
+  demo: boolean
+  description: string | null
+}
+
+/** Prices are Rs per quintal. demo = made-up test data; stale = older than staleAfterDays. */
+export interface PriceRow {
+  marketId: number
+  marketCode: string
+  marketNameEn: string
+  marketNameKn: string
+  districtNameEn: string
+  districtNameKn: string
+  variety: string
+  priceDate: string
+  minPrice: number
+  maxPrice: number
+  modalPrice: number
+  arrivalQuintal: number | null
+  sourceCode: string
+  sourceName: string
+  demo: boolean
+  daysOld: number
+  stale: boolean
+  addedAt: string
+}
+
+export interface LatestPrices {
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  unit: string
+  today: string
+  staleAfterDays: number
+  rows: PriceRow[]
+}
+
+export interface HistoryPoint {
+  priceDate: string
+  variety: string
+  minPrice: number
+  maxPrice: number
+  modalPrice: number
+  arrivalQuintal: number | null
+  sourceCode: string
+  demo: boolean
+}
+
+export interface PriceHistory {
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  marketId: number
+  marketNameEn: string
+  marketNameKn: string
+  days: number
+  points: HistoryPoint[]
+}
+
+export interface RowError {
+  line: number
+  column: string | null
+  code: string
+}
+
+export interface ImportResult {
+  ok: boolean
+  batchId: number | null
+  rowsTotal: number
+  rowsImported: number
+  rowsDuplicate: number
+  errors: RowError[]
+  errorsTruncated: boolean
+}
+
+export interface ImportBatch {
+  id: number
+  sourceCode: string
+  sourceName: string
+  demo: boolean
+  sourceReference: string
+  fileName: string
+  rowsTotal: number
+  rowsImported: number
+  rowsDuplicate: number
+  uploadedByName: string
+  createdAt: string
+  pricesStillStored: number
+}
+
 export const api = {
   health: (signal?: AbortSignal) => apiRequest<HealthResponse>('GET', '/api/health', undefined, signal),
   districts: (signal?: AbortSignal) => apiRequest<District[]>('GET', '/api/districts', undefined, signal),
@@ -192,6 +310,23 @@ export const api = {
   adminSetStatus: (id: number, status: UserStatus, note?: string) =>
     apiRequest<User>('PATCH', `/api/admin/users/${id}/status`, { status, note }),
   adminAuditLogs: (signal?: AbortSignal) => apiRequest<AuditEntry[]>('GET', '/api/admin/audit-logs', undefined, signal),
+  // Phase 3
+  crops: (signal?: AbortSignal) => apiRequest<Crop[]>('GET', '/api/crops', undefined, signal),
+  markets: (signal?: AbortSignal) => apiRequest<Market[]>('GET', '/api/markets', undefined, signal),
+  priceSources: (signal?: AbortSignal) => apiRequest<PriceSource[]>('GET', '/api/prices/sources', undefined, signal),
+  latestPrices: (cropId: number, districtId?: number, signal?: AbortSignal) =>
+    apiRequest<LatestPrices>('GET', `/api/prices/latest?cropId=${cropId}${districtId ? `&districtId=${districtId}` : ''}`, undefined, signal),
+  priceHistory: (cropId: number, marketId: number, days: number, signal?: AbortSignal) =>
+    apiRequest<PriceHistory>('GET', `/api/prices/history?cropId=${cropId}&marketId=${marketId}&days=${days}`, undefined, signal),
+  adminImportPrices: (file: File, sourceCode: string, sourceReference: string) => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('sourceCode', sourceCode)
+    form.append('sourceReference', sourceReference)
+    return apiRequest<ImportResult>('POST', '/api/admin/prices/import', form)
+  },
+  adminImportBatches: (signal?: AbortSignal) => apiRequest<ImportBatch[]>('GET', '/api/admin/prices/imports', undefined, signal),
+  adminUndoImport: (id: number) => apiRequest<{ pricesRemoved: number }>('DELETE', `/api/admin/prices/imports/${id}`),
 }
 
 /** Where each role lands after logging in. */

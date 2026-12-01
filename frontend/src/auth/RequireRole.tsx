@@ -6,16 +6,17 @@ import { DASHBOARD_PATH, type Role } from '../lib/api'
 
 /**
  * Route guard: shows the page only to logged-in users with the right role.
+ * Without a role, any logged-in user may see the page (e.g. market prices).
  * This is for user experience only; the REAL protection is on the backend,
  * which checks the token and role on every request.
  */
-export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+export function RequireRole({ role, children }: { role?: Role; children: ReactNode }) {
   const { user, initializing } = useAuth()
   const location = useLocation()
   const { t } = useTranslation()
 
   if (initializing) return <p className="p-8 text-center text-stone-500">{t('common.loading')}</p>
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  if (user.role !== role) return <Navigate to={DASHBOARD_PATH[user.role]} replace />
+  if (role && user.role !== role) return <Navigate to={DASHBOARD_PATH[user.role]} replace />
   return <>{children}</>
 }

@@ -3,9 +3,10 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 2.** Registration and login (JWT, BCrypt), four roles with their own
-> dashboards, admin verification, audit log and a full Kannada/English interface.
-> Market data and the net-return engine come in Phases 3–4.
+> **Status: Phase 3.** Registration and login (JWT, BCrypt), four roles with their own
+> dashboards, admin verification, audit log and a full Kannada/English interface (Phase 2),
+> plus crops, APMC markets and daily prices with source, date and DEMO labels, admin CSV
+> upload with undo, and price history (Phase 3). The net-return engine comes in Phase 4.
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -16,7 +17,8 @@ recommendation and farmer–buyer–transport connectivity platform for Karnatak
 | MySQL 8 | database `smart_krishi` | 3306 | runs as a Windows service |
 
 Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (Phase 1)
-and **`docs/guides/03-phase2-auth-roles.md`** (Phase 2).
+, `docs/guides/03-phase2-auth-roles.md` (Phase 2)
+and **`docs/guides/04-phase3-market-prices.md`** (Phase 3).
 
 ## API so far
 | Method | URL | What it returns |
@@ -31,6 +33,12 @@ and **`docs/guides/03-phase2-auth-roles.md`** (Phase 2).
 | GET | `/api/transport/profile` | Transporter's own profile (TRANSPORTER) |
 | GET | `/api/admin/summary`, `/api/admin/users`, `/api/admin/audit-logs` | Admin data (ADMIN) |
 | PATCH | `/api/admin/users/{id}/status` | Verify, reject, suspend or re-activate a user (ADMIN) |
+| GET | `/api/crops`, `/api/markets?districtId=` | Crops and APMC markets (any logged-in user) |
+| GET | `/api/prices/latest?cropId=&districtId=` | Each market's latest price for a crop, with source, DEMO flag and age |
+| GET | `/api/prices/history?cropId=&marketId=&days=30` | Price history of one crop in one market |
+| GET | `/api/prices/sources` | Where prices come from, and which source is DEMO |
+| POST | `/api/admin/prices/import` | Upload a price CSV (ADMIN, all-or-nothing) |
+| GET / DELETE | `/api/admin/prices/imports`, `/api/admin/prices/imports/{id}` | List uploads / undo an upload (ADMIN) |
 
 ## Tests
 - Backend: `cd backend` → `.\mvnw.cmd test` (uses an in-memory database, MySQL not needed)

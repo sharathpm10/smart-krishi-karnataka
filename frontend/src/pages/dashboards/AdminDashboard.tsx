@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type Role, type User, type UserStatus } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Alert, Button, Card, StatusBadge, useErrorMessage } from '../../components/ui'
-import { LoadingOrError } from './DashboardParts'
+import { FeatureLinkCard, LoadingOrError } from './DashboardParts'
 
 const ROLE_ORDER: Role[] = ['FARMER', 'BUYER', 'TRANSPORTER', 'ADMIN']
 
@@ -43,6 +43,8 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold sm:text-3xl">{t('dashboard.admin.title')}</h1>
+
+      <FeatureLinkCard icon="📤" title={t('dashboard.admin.priceData')} text={t('dashboard.admin.priceDataText')} to="/admin/prices" cta={t('nav.priceData')} />
 
       {summary.state.kind === 'success' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

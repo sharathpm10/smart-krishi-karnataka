@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import type { User } from '../../lib/api'
 import { Alert, Card, StatusBadge } from '../../components/ui'
@@ -51,6 +51,23 @@ export function AccountCard({ user, rows }: { user: User; rows: [string, string 
         ))}
       </dl>
     </Card>
+  )
+}
+
+/** A feature that already works: the whole card is a link. */
+export function FeatureLinkCard({ icon, title, text, to, cta }: { icon: string; title: string; text: string; to: string; cta?: string }) {
+  const { t } = useTranslation()
+  return (
+    <Link to={to} className="flex gap-4 rounded-2xl border border-green-200 bg-green-50 p-5 transition hover:border-green-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-green-200">
+      <span className="text-3xl" aria-hidden>{icon}</span>
+      <div>
+        <p className="font-semibold">{title}</p>
+        <p className="mt-1 text-sm text-stone-600">{text}</p>
+        <p className="mt-2 inline-block rounded-full bg-green-700 px-3 py-0.5 text-xs font-semibold text-white">
+          {t('dashboard.availableNow')} → {cta ?? t('dashboard.openPrices')}
+        </p>
+      </div>
+    </Link>
   )
 }
 

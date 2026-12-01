@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useErrorMessage } from '../../components/ui'
-import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, LoadingOrError } from './DashboardParts'
+import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
 
 /** Kept deliberately simple: big text, few choices. */
 export function FarmerDashboard() {
@@ -20,7 +20,7 @@ export function FarmerDashboard() {
       <DashboardHeader user={p.user} />
       <AccountCard user={p.user} rows={[[t('dashboard.village'), p.village], [t('dashboard.taluk'), p.taluk]]} />
       <ComingSoonGrid>
-        <ComingSoonCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} phase={3} />
+        <FeatureLinkCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} to="/prices" />
         <ComingSoonCard icon="🧮" title={t('dashboard.farmer.compare')} text={t('dashboard.farmer.compareText')} phase={4} />
         <ComingSoonCard icon="🌾" title={t('dashboard.farmer.listings')} text={t('dashboard.farmer.listingsText')} phase={5} />
         <ComingSoonCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} phase={7} />
