@@ -1,0 +1,49 @@
+# =====================================================================
+# Smart Krishi – Karnataka backend configuration
+# Secrets are NOT written here. They come from environment variables or
+# from the project's .env file (imported below). ${NAME:default} means
+# "use NAME, or default if NAME is not set".
+# =====================================================================
+spring:
+  application:
+    name: smart-krishi-backend
+  config:
+    # Reads .env from the backend folder or the project root folder, if present.
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:smart_krishi}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${DB_USERNAME:smart_krishi_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5          # small pool: friendly to an 8 GB laptop
+      connection-timeout: 5000
+      # Start even if MySQL is down, so /api/health can report the problem.
+      initialization-fail-timeout: -1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate            # Flyway creates tables; Hibernate only checks them
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never       # never leak internals to users
+
+app:
+  version: 0.1.0
+  ml-service-url: ${ML_SERVICE_URL:http://localhost:8000}
+  cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+logging:
+  level:
+    root: INFO
+    com.smartkrishi: DEBUG

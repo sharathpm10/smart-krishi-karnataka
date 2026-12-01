@@ -1,0 +1,36 @@
+# ---------- Secrets & local config ----------
+.env
+.env.local
+*.env
+!.env.example
+application-local.properties
+application-local.yml
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+
+# ---------- Java / Spring Boot ----------
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# ---------- Node / React ----------
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# ---------- Python ----------
+ml-service/.venv/
+ml-service/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---------- Uploads (never commit user photos) ----------
+uploads/
