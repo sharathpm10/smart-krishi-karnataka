@@ -17,6 +17,7 @@ public class AuditService {
     public static final String ADMIN_CREATED = "ADMIN_CREATED";
     public static final String PRICES_IMPORTED = "PRICES_IMPORTED";
     public static final String PRICE_IMPORT_UNDONE = "PRICE_IMPORT_UNDONE";
+    public static final String MARKET_LOCATION_CHANGED = "MARKET_LOCATION_CHANGED";
 
     private final AuditLogRepository repository;
 

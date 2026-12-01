@@ -12,6 +12,7 @@ import { TransportDashboard } from './pages/dashboards/TransportDashboard'
 import { AdminDashboard } from './pages/dashboards/AdminDashboard'
 import { PricesPage } from './pages/prices/PricesPage'
 import { AdminPricesPage } from './pages/prices/AdminPricesPage'
+import { NetReturnPage } from './pages/netreturn/NetReturnPage'
 
 /** All pages of the app. Each dashboard is only for its own role. */
 const router = createBrowserRouter([
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { path: '/admin', element: <RequireRole role="ADMIN"><AdminDashboard /></RequireRole> },
       { path: '/admin/prices', element: <RequireRole role="ADMIN"><AdminPricesPage /></RequireRole> },
       { path: '/prices', element: <RequireRole><PricesPage /></RequireRole> },
+      { path: '/net-return', element: <RequireRole><NetReturnPage /></RequireRole> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

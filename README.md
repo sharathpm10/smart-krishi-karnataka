@@ -3,10 +3,11 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 3.** Registration and login (JWT, BCrypt), four roles with their own
-> dashboards, admin verification, audit log and a full Kannada/English interface (Phase 2),
-> plus crops, APMC markets and daily prices with source, date and DEMO labels, admin CSV
-> upload with undo, and price history (Phase 3). The net-return engine comes in Phase 4.
+> **Status: Phase 4.** Registration and login (JWT, BCrypt), four roles, admin verification,
+> audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
+> prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
+> and an explainable net-return calculator that compares markets after transport, loading,
+> fees and commission, with OSRM road distances or a clearly labelled estimate (Phase 4).
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -18,7 +19,8 @@ recommendation and farmer–buyer–transport connectivity platform for Karnatak
 
 Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (Phase 1)
 , `docs/guides/03-phase2-auth-roles.md` (Phase 2)
-and **`docs/guides/04-phase3-market-prices.md`** (Phase 3).
+`docs/guides/04-phase3-market-prices.md` (Phase 3)
+and **`docs/guides/05-phase4-net-return.md`** (Phase 4).
 
 ## API so far
 | Method | URL | What it returns |
@@ -39,6 +41,10 @@ and **`docs/guides/04-phase3-market-prices.md`** (Phase 3).
 | GET | `/api/prices/sources` | Where prices come from, and which source is DEMO |
 | POST | `/api/admin/prices/import` | Upload a price CSV (ADMIN, all-or-nothing) |
 | GET / DELETE | `/api/admin/prices/imports`, `/api/admin/prices/imports/{id}` | List uploads / undo an upload (ADMIN) |
+| GET | `/api/net-return/defaults` | Default cost assumptions, vehicle presets, saved location (any logged-in user) |
+| POST | `/api/net-return/estimate` | Markets ranked by estimated net return, with a full cost breakdown |
+| PUT | `/api/farmer/location` | Farmer saves their farm location (FARMER) |
+| PUT | `/api/admin/markets/{id}/location` | Correct a market's location (ADMIN) |
 
 ## Tests
 - Backend: `cd backend` → `.\mvnw.cmd test` (uses an in-memory database, MySQL not needed)

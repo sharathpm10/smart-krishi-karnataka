@@ -13,7 +13,7 @@
 
     <groupId>com.smartkrishi</groupId>
     <artifactId>smart-krishi-backend</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <name>smart-krishi-backend</name>
     <description>Smart Krishi – Karnataka: REST API backend</description>
 

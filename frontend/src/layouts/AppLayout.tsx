@@ -26,6 +26,7 @@ export function AppLayout() {
               <>
                 <NavLink to={DASHBOARD_PATH[user.role]} end className={linkClass}>{t('nav.dashboard')}</NavLink>
                 <NavLink to="/prices" className={linkClass}>{t('nav.prices')}</NavLink>
+                <NavLink to="/net-return" className={linkClass}>{t('nav.netReturn')}</NavLink>
                 {user.role === 'ADMIN' && <NavLink to="/admin/prices" className={linkClass}>{t('nav.priceData')}</NavLink>}
                 <span className="hidden px-2 text-sm text-green-100 sm:inline">
                   {user.fullName} · {t(`roles.${user.role}`)}

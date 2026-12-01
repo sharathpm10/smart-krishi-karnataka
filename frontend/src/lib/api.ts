@@ -103,6 +103,10 @@ export interface District {
   code: string
   nameEn: string
   nameKn: string
+  /** Approximate district headquarters town (Phase 4), a fallback start point */
+  centreTown: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export interface User {
@@ -295,6 +299,91 @@ export interface ImportBatch {
   pricesStillStored: number
 }
 
+// ---------- Phase 4: net-return calculator ----------
+
+export interface VehiclePreset {
+  code: 'PICKUP' | 'MINI_TRUCK' | 'TRUCK'
+  capacityQuintal: number
+  ratePerKm: number
+}
+
+export interface NetReturnDefaults {
+  vehicles: VehiclePreset[]
+  loadingPerQuintal: number
+  marketFeePercent: number
+  commissionPercent: number
+  otherCostsPerTrip: number
+  maxDistanceKm: number
+  maxPriceAgeDays: number
+  distanceMethod: 'OSRM_ROAD' | 'ESTIMATE'
+  savedLat: number | null
+  savedLng: number | null
+}
+
+export interface EstimateRequest {
+  cropId: number
+  quantityQuintal: number
+  originLat: number
+  originLng: number
+  vehicleCapacityQuintal: number
+  transportRatePerKm: number
+  loadingPerQuintal: number
+  marketFeePercent: number
+  commissionPercent: number
+  otherCostsPerTrip: number
+  maxDistanceKm: number
+  maxPriceAgeDays: number
+}
+
+/** All money in whole rupees. */
+export interface MarketResult {
+  marketId: number
+  marketCode: string
+  marketNameEn: string
+  marketNameKn: string
+  districtNameEn: string
+  districtNameKn: string
+  locationApproximate: boolean
+  distanceKm: number
+  priceDate: string
+  priceDaysOld: number
+  variety: string
+  sourceCode: string
+  demo: boolean
+  minPrice: number
+  modalPrice: number
+  maxPrice: number
+  trips: number
+  grossValue: number
+  transportCost: number
+  loadingCost: number
+  marketFee: number
+  commission: number
+  otherCosts: number
+  totalCosts: number
+  netReturn: number
+  netPerQuintal: number
+  netIfMinPrice: number
+  netIfMaxPrice: number
+  differenceVsNearest: number
+}
+
+export interface EstimateResponse {
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  quantityQuintal: number
+  assumptions: EstimateRequest
+  distanceMethod: 'OSRM_ROAD' | 'ESTIMATE'
+  roadFactor: number
+  osrmFailed: boolean
+  today: string
+  results: MarketResult[]
+  skipped: { noPriceRecently: number; tooFar: number; noRoad: number }
+  nearestMarketId: number | null
+  anyDemo: boolean
+}
+
 export const api = {
   health: (signal?: AbortSignal) => apiRequest<HealthResponse>('GET', '/api/health', undefined, signal),
   districts: (signal?: AbortSignal) => apiRequest<District[]>('GET', '/api/districts', undefined, signal),
@@ -327,6 +416,11 @@ export const api = {
   },
   adminImportBatches: (signal?: AbortSignal) => apiRequest<ImportBatch[]>('GET', '/api/admin/prices/imports', undefined, signal),
   adminUndoImport: (id: number) => apiRequest<{ pricesRemoved: number }>('DELETE', `/api/admin/prices/imports/${id}`),
+  // Phase 4
+  netReturnDefaults: (signal?: AbortSignal) => apiRequest<NetReturnDefaults>('GET', '/api/net-return/defaults', undefined, signal),
+  netReturnEstimate: (req: EstimateRequest) => apiRequest<EstimateResponse>('POST', '/api/net-return/estimate', req),
+  saveFarmerLocation: (latitude: number, longitude: number) =>
+    apiRequest<{ latitude: number; longitude: number }>('PUT', '/api/farmer/location', { latitude, longitude }),
 }
 
 /** Where each role lands after logging in. */

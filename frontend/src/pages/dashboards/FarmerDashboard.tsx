@@ -21,7 +21,7 @@ export function FarmerDashboard() {
       <AccountCard user={p.user} rows={[[t('dashboard.village'), p.village], [t('dashboard.taluk'), p.taluk]]} />
       <ComingSoonGrid>
         <FeatureLinkCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} to="/prices" />
-        <ComingSoonCard icon="🧮" title={t('dashboard.farmer.compare')} text={t('dashboard.farmer.compareText')} phase={4} />
+        <FeatureLinkCard icon="🧮" title={t('dashboard.farmer.compare')} text={t('dashboard.farmer.compareText')} to="/net-return" cta={t('dashboard.openCalculator')} />
         <ComingSoonCard icon="🌾" title={t('dashboard.farmer.listings')} text={t('dashboard.farmer.listingsText')} phase={5} />
         <ComingSoonCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} phase={7} />
       </ComingSoonGrid>

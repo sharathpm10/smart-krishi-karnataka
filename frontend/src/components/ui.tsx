@@ -54,8 +54,8 @@ const inputClass = (invalid: boolean) =>
     invalid ? 'border-red-500 focus:ring-red-100' : 'border-stone-300 focus:border-green-600 focus:ring-green-100'
   }`
 
-export function TextInput({ invalid = false, ...props }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
-  return <input className={inputClass(invalid)} aria-invalid={invalid} {...props} />
+export function TextInput({ invalid = false, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
+  return <input className={`${inputClass(invalid)} ${className}`} aria-invalid={invalid} {...props} />
 }
 
 export function Select({ invalid = false, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
