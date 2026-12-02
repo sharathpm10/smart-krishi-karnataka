@@ -90,12 +90,13 @@ class PriceIntegrationTest {
         String farmer = farmerToken("9811100001");
         mvc.perform(get("/api/crops").header("Authorization", "Bearer " + farmer))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(19))
+                .andExpect(jsonPath("$.length()").value(32))   // 19 from V3 + 13 vegetables from V8
                 .andExpect(jsonPath("$[?(@.code=='TOMATO')].nameKn").value("ಟೊಮೆಟೊ"));
         mvc.perform(get("/api/markets").param("districtId", "20").header("Authorization", "Bearer " + farmer))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].code").value("KLR-APMC"))
-                .andExpect(jsonPath("$[0].districtNameEn").value("Kolar"));
+                .andExpect(jsonPath("$.length()").value(2))    // Kolar (V3) and Bangarpet (V8)
+                .andExpect(jsonPath("$[?(@.code=='KLR-APMC')].districtNameEn").value("Kolar"))
+                .andExpect(jsonPath("$[?(@.code=='BNP-APMC')].districtNameEn").value("Kolar"));
         mvc.perform(get("/api/crops")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/prices/latest").param("cropId", "1")).andExpect(status().isUnauthorized());
     }

@@ -33,6 +33,8 @@ Every phase was also run in a real browser (Chrome, Playwright) against MySQL, w
 
 On 02-12-2026 the automatic import called the data.gov.in API with the student's key. It received **453 Karnataka rows** and saved **49 prices** for markets and crops in this app. The other rows were from Karnataka APMCs and crops that are not among the app's 20 markets and 19 crops; they are listed for the admin to match or ignore.
 
+Version 0.9.0 (migration V8) adds the 11 Karnataka APMC markets and 13 vegetables that appeared most often among those unmatched names, so later imports save more rows. Rice is still deliberately not matched to Paddy.
+
 ## 4. Not tested
 
 No load or performance testing, no professional penetration test, no usability study with farmers. The Docker deployment was tested on Linux; the public-server HTTPS setup was not tested.
