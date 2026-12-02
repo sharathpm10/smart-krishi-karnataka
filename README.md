@@ -3,7 +3,7 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 7 + automatic daily prices.** Registration and login (JWT, BCrypt), four roles, admin verification,
+> **Status: Phase 8 complete (version 0.8.0).** Registration and login (JWT, BCrypt), four roles, admin verification,
 > audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
 > prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
 > and an explainable net-return calculator that compares markets after transport, loading,
@@ -15,7 +15,24 @@ recommendation and farmer–buyer–transport connectivity platform for Karnatak
 > quality check (Phase 6); in-app notifications, price alerts, analytics, CSV reports and
 > OWASP-mapped security tests (Phase 7, see `docs/security.md`); and an automatic daily import
 > of Karnataka mandi prices from the data.gov.in open data API (Agmarknet data), with name matching
-> the admin controls.
+> the admin controls; and Docker deployment, full documentation, the project report and the IEEE
+> paper (Phase 8).
+
+## Run everything with Docker (Phase 8)
+1. Install Docker Desktop. 2. In `.env` set `MYSQL_ROOT_PASSWORD`, `DB_PASSWORD`, `JWT_SECRET` (and optionally
+`DATA_GOV_IN_API_KEY`). 3. Run `docker compose up -d --build` in this folder. 4. Open http://localhost:8088.
+Details: `docs/deployment.md` and `docs/guides/10-phase8-deployment-docs-report.md`.
+
+## Documentation
+| File | Contents |
+|---|---|
+| `docs/architecture.md` | Components, data flow, database tables |
+| `docs/api.md` | All REST endpoints with who may call them |
+| `docs/deployment.md` | Docker deployment, backups, what was and was not tested |
+| `docs/testing.md` | Test suites, real-data results, what is not tested |
+| `docs/user-manual.md` | How each role uses the app |
+| `docs/security.md` | Security controls mapped to OWASP Top 10 |
+| `docs/report/` | Project report (college format) and IEEE paper (.docx) |
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -32,9 +49,10 @@ Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (
 `docs/guides/06-phase5-listings-orders-transport.md` (Phase 5)
 `docs/guides/07-phase6-forecast-insights.md` (Phase 6)
 `docs/guides/08-phase7-alerts-analytics-security.md` (Phase 7)
-and **`docs/guides/09-automatic-daily-prices.md`** (automatic daily prices).
+`docs/guides/09-automatic-daily-prices.md` (automatic daily prices)
+and **`docs/guides/10-phase8-deployment-docs-report.md`** (Phase 8).
 
-## API so far
+## API (full list with roles: `docs/api.md`)
 | Method | URL | What it returns |
 |---|---|---|
 | GET | `/api/health` | Backend, database and ML service status |
