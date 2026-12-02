@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useErrorMessage } from '../../components/ui'
-import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
+import { AccountCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
 
 export function TransportDashboard() {
   const { t } = useTranslation()
@@ -21,7 +21,7 @@ export function TransportDashboard() {
       <ComingSoonGrid>
         <FeatureLinkCard icon="📍" title={t('dashboard.transport.requests')} text={t('dashboard.transport.requestsText')} to="/transport/trips" cta={t('nav.trips')} />
         <FeatureLinkCard icon="🚚" title={t('dashboard.transport.vehicles')} text={t('dashboard.transport.vehiclesText')} to="/transport/trips" cta={t('nav.trips')} />
-        <ComingSoonCard icon="💰" title={t('dashboard.transport.earnings')} text={t('dashboard.transport.earningsText')} phase={7} />
+        <FeatureLinkCard icon="💰" title={t('dashboard.transport.earnings')} text={t('dashboard.transport.earningsText')} to="/transport/earnings" cta={t('dashboard.openSummary')} />
       </ComingSoonGrid>
     </div>
   )

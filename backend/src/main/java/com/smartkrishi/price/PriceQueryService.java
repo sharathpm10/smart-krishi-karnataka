@@ -111,7 +111,7 @@ public class PriceQueryService {
                        (SELECT COUNT(*) FROM daily_prices p WHERE p.batch_id = b.id) AS still_stored
                 FROM price_import_batches b
                 JOIN price_sources s ON s.id = b.source_id
-                JOIN users u ON u.id = b.uploaded_by
+                LEFT JOIN users u ON u.id = b.uploaded_by   -- NULL for automatic daily imports
                 ORDER BY b.created_at DESC, b.id DESC
                 LIMIT 50
                 """, (rs, i) -> new BatchDto(rs.getLong("id"), rs.getString("code"), rs.getString("name"),

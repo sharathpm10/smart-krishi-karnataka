@@ -1,12 +1,15 @@
 package com.smartkrishi.trade;
 
 import com.smartkrishi.audit.AuditService;
+import com.smartkrishi.notify.NotificationService;
+import com.smartkrishi.notify.NotificationService.Details;
 import com.smartkrishi.common.ApiException;
 import com.smartkrishi.trade.TradeDtos.OrderDto;
 import com.smartkrishi.trade.TradeDtos.TransportSummary;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -41,8 +44,10 @@ public class OrderService {
     private final JdbcTemplate jdbc;
     private final Me me;
     private final AuditService audit;
+    private final NotificationService notifications;
 
-    public OrderService(JdbcTemplate jdbc, Me me, AuditService audit) {
+    public OrderService(JdbcTemplate jdbc, Me me, AuditService audit, NotificationService notifications) {
+        this.notifications = notifications;
         this.jdbc = jdbc;
         this.me = me;
         this.audit = audit;
@@ -110,6 +115,9 @@ public class OrderService {
                 UPDATE orders SET status = 'CANCELLED', cancel_reason = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
                 """, why == null ? by : by + ": " + why, orderId);
         audit.log(user.id(), AuditService.ORDER_CANCELLED, "ORDER", orderId, why, http);
+        long other = ((Number) order.get(user.isFarmer() ? "buyer_id" : "farmer_id")).longValue();
+        notifications.notify(other, NotificationService.ORDER_CANCELLED, Details.deal(
+                ((Number) order.get("crop_id")).longValue(), null, (BigDecimal) order.get("quantity_quintal"), orderId));
         return getFor(orderId, user);
     }
 
@@ -134,6 +142,9 @@ public class OrderService {
                 WHERE order_id = ? AND status = 'OPEN'
                 """, orderId);
         audit.log(user.id(), AuditService.ORDER_DELIVERED, "ORDER", orderId, null, http);
+        notifications.notify(((Number) order.get("farmer_id")).longValue(), NotificationService.ORDER_DELIVERED,
+                Details.deal(((Number) order.get("crop_id")).longValue(), null,
+                        (BigDecimal) order.get("quantity_quintal"), orderId));
         return getFor(orderId, user);
     }
 

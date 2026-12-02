@@ -7,6 +7,8 @@ import { Alert, Button, Card, Field, Select, useErrorMessage } from '../../compo
 import { LoadingOrError } from '../dashboards/DashboardParts'
 import { PriceHistoryPanel } from './PriceHistoryPanel'
 import { ForecastPanel } from '../insights/ForecastPanel'
+import { Link } from 'react-router'
+import { useAuth } from '../../auth/AuthContext'
 
 export function DemoBadge() {
   const { t } = useTranslation()
@@ -30,6 +32,7 @@ function AgeLabel({ row }: { row: PriceRow }) {
 export function PricesPage() {
   const { t, i18n } = useTranslation()
   const kn = i18n.language === 'kn'
+  const { user } = useAuth()
   const errorMessage = useErrorMessage()
 
   const loadLists = useCallback(async (s: AbortSignal) => {
@@ -74,6 +77,9 @@ export function PricesPage() {
       <div>
         <h1 className="text-2xl font-semibold sm:text-3xl">{t('prices.title')}</h1>
         <p className="mt-1 text-stone-600">{t('prices.intro')}</p>
+        {user && user.role !== 'ADMIN' && (
+          <Link to="/alerts" className="mt-2 inline-block font-semibold text-green-800 underline">🔔 {t('alerts.setFromPrices')}</Link>
+        )}
       </div>
 
       <Card>

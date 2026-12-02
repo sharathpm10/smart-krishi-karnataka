@@ -97,7 +97,8 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest req, HttpServletRequest http) {
         String phone = req.phone();
-        if (loginAttempts.isBlocked(phone)) {
+        String ip = http == null ? null : http.getRemoteAddr();
+        if (loginAttempts.isBlocked(phone) || loginAttempts.isIpBlocked(ip)) {
             audit.logEvenIfActionFails(null, AuditService.LOGIN_BLOCKED, "PHONE", null, "phone=" + mask(phone), http);
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS",
                     "Too many failed attempts. Please wait and try again.");
@@ -107,6 +108,7 @@ public class AuthService {
         boolean passwordOk = passwordEncoder.matches(req.password(), user == null ? dummyHash : user.getPasswordHash());
         if (user == null || !passwordOk) {
             loginAttempts.recordFailure(phone);
+            loginAttempts.recordIpFailure(ip);
             audit.logEvenIfActionFails(user == null ? null : user.getId(), AuditService.LOGIN_FAILED, "PHONE", null, "phone=" + mask(phone), http);
             // Same message for "no such user" and "wrong password", so attackers cannot discover phone numbers.
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Phone number or password is incorrect");

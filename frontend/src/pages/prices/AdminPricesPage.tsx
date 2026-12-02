@@ -6,6 +6,7 @@ import { demoCsv, downloadText, templateCsv } from '../../lib/priceCsv'
 import { Alert, Button, Card, Field, Select, TextInput, useErrorMessage } from '../../components/ui'
 import { LoadingOrError } from '../dashboards/DashboardParts'
 import { DemoBadge } from './PricesPage'
+import { PriceFeedSection } from './PriceFeedSection'
 
 /** Admin: upload a price CSV, see every problem per line, and undo an upload. */
 export function AdminPricesPage() {
@@ -77,6 +78,8 @@ export function AdminPricesPage() {
         <p className="mt-1 text-stone-600">{t('adminPrices.intro')}</p>
       </div>
 
+      <PriceFeedSection crops={crops} markets={markets} onImported={batches.retry} />
+
       <Card>
         <h2 className="mb-2 text-lg font-semibold">{t('adminPrices.rulesTitle')}</h2>
         <ul className="list-disc space-y-1 pl-5 text-stone-700">
@@ -102,7 +105,7 @@ export function AdminPricesPage() {
             <Field id="source" label={t('adminPrices.source')}>
               <Select id="source" value={sourceCode} onChange={(e) => setSourceCode(e.target.value)} required>
                 <option value="">—</option>
-                {sources.map((s) => (
+                {sources.filter((s) => s.code !== 'OGD_DATAGOVIN').map((s) => (
                   <option key={s.code} value={s.code}>
                     {s.demo ? `DEMO – ${s.name}` : s.name}
                   </option>
@@ -197,7 +200,7 @@ export function AdminPricesPage() {
                     <td className="px-3 py-2 text-right tabular-nums">{b.rowsImported}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{b.rowsDuplicate}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{b.pricesStillStored}</td>
-                    <td className="px-3 py-2">{b.uploadedByName}</td>
+                    <td className="px-3 py-2">{b.uploadedByName ?? t('feed.auto')}</td>
                     <td className="py-2 pl-3 text-right">
                       <Button variant="secondary" className="min-h-9 px-3 py-1 text-sm" onClick={() => undo(b)}>
                         {t('adminPrices.undo')}

@@ -20,6 +20,7 @@ public class LoginAttemptService {
     }
 
     private final Map<String, Attempts> attempts = new ConcurrentHashMap<>();
+    private final Map<String, Attempts> ipAttempts = new ConcurrentHashMap<>();
     private final SecurityProperties props;
 
     public LoginAttemptService(SecurityProperties props) {
@@ -27,21 +28,44 @@ public class LoginAttemptService {
     }
 
     public boolean isBlocked(String phone) {
-        Attempts a = attempts.get(phone);
+        return isBlocked(phone, attempts);
+    }
+
+    /**
+     * Second layer: one network address trying many DIFFERENT phone numbers ("password spraying")
+     * is blocked after {@code maxLoginAttemptsPerIp} failures. Behind a proxy every user shares the
+     * proxy's address, so this limit is set much higher than the per-phone one.
+     */
+    public boolean isIpBlocked(String ip) {
+        return ip != null && isBlocked(ip, ipAttempts);
+    }
+
+    public void recordIpFailure(String ip) {
+        if (ip != null) {
+            record(ip, ipAttempts, props.maxLoginAttemptsPerIp());
+        }
+    }
+
+    private static boolean isBlocked(String key, Map<String, Attempts> attempts) {
+        Attempts a = attempts.get(key);
         if (a == null || a.blockedUntil() == null) {
             return false;
         }
         if (Instant.now().isAfter(a.blockedUntil())) {
-            attempts.remove(phone);
+            attempts.remove(key);
             return false;
         }
         return true;
     }
 
     public void recordFailure(String phone) {
-        attempts.compute(phone, (key, old) -> {
+        record(phone, attempts, props.maxLoginAttempts());
+    }
+
+    private void record(String k, Map<String, Attempts> map, int max) {
+        map.compute(k, (key, old) -> {
             int failures = (old == null ? 0 : old.failures()) + 1;
-            Instant blockedUntil = failures >= props.maxLoginAttempts()
+            Instant blockedUntil = failures >= max
                     ? Instant.now().plus(Duration.ofMinutes(props.loginBlockMinutes()))
                     : null;
             return new Attempts(failures, blockedUntil);

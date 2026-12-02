@@ -294,9 +294,62 @@ export interface ImportBatch {
   rowsTotal: number
   rowsImported: number
   rowsDuplicate: number
-  uploadedByName: string
+  uploadedByName: string | null // null = automatic daily import
   createdAt: string
   pricesStillStored: number
+}
+
+// ---------- Automatic daily prices (data.gov.in) ----------
+export type FeedRunStatus = 'RUNNING' | 'OK' | 'NO_DATA' | 'FAILED'
+export interface FeedRun {
+  id: number
+  startedAt: string
+  finishedAt: string | null
+  trigger: 'AUTO' | 'MANUAL'
+  triggeredByName: string | null
+  status: FeedRunStatus
+  recordsReceived: number
+  recordsState: number
+  rowsMatched: number
+  rowsImported: number
+  rowsDuplicate: number
+  rowsUnmatched: number
+  rowsIgnored: number
+  rowsInvalid: number
+  batchId: number | null
+  message: string | null
+}
+export interface FeedUnmatched {
+  id: number
+  kind: 'MARKET' | 'CROP'
+  externalName: string
+  district: string | null
+  seenCount: number
+  lastSeenAt: string
+}
+export interface FeedAlias {
+  id: number
+  kind: 'MARKET' | 'CROP'
+  externalName: string
+  marketId: number | null
+  marketName: string | null
+  cropId: number | null
+  cropName: string | null
+  ignored: boolean
+  builtIn: boolean
+  createdAt: string
+}
+export interface FeedStatus {
+  keyConfigured: boolean
+  schedule: string
+  zone: string
+  nextRunAt: string | null
+  state: string
+  resourceId: string
+  running: boolean
+  runs: FeedRun[]
+  unmatched: FeedUnmatched[]
+  aliases: FeedAlias[]
 }
 
 // ---------- Phase 4: net-return calculator ----------
@@ -666,6 +719,152 @@ export interface AssistantAnswer {
   role?: Role
 }
 
+// ---------- Phase 7: notifications, alerts, analytics, reports ----------
+
+export type NotificationType =
+  | 'OFFER_RECEIVED' | 'OFFER_COUNTERED' | 'OFFER_ACCEPTED' | 'OFFER_REJECTED' | 'OFFER_WITHDRAWN'
+  | 'ORDER_CANCELLED' | 'ORDER_DELIVERED' | 'TRANSPORT_ACCEPTED' | 'TRANSPORT_PICKED_UP' | 'TRANSPORT_DELIVERED'
+  | 'ACCOUNT_ACTIVE' | 'PRICE_ALERT'
+
+export interface AppNotification {
+  id: number
+  type: NotificationType
+  cropNameEn: string | null
+  cropNameKn: string | null
+  marketNameEn: string | null
+  marketNameKn: string | null
+  price: number | null
+  quantity: number | null
+  refId: number | null
+  demo: boolean
+  alertDirection: 'ABOVE' | 'BELOW' | null
+  alertThreshold: number | null
+  read: boolean
+  createdAt: string
+}
+
+export interface NotificationList {
+  unread: number
+  items: AppNotification[]
+}
+
+export interface PriceAlert {
+  id: number
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  marketId: number | null
+  marketNameEn: string | null
+  marketNameKn: string | null
+  direction: 'ABOVE' | 'BELOW'
+  thresholdPrice: number
+  lastTriggeredOn: string | null
+  createdAt: string
+}
+
+export interface AlertPayload {
+  cropId: number
+  marketId: number | null
+  direction: 'ABOVE' | 'BELOW'
+  thresholdPrice: number
+}
+
+export interface CropDeals {
+  cropNameEn: string
+  cropNameKn: string
+  orders: number
+  quantity: number
+  value: number
+  avgPrice: number
+  marketAvgPrice: number | null
+  marketPriceBasis: 'REAL' | 'DEMO' | 'MIXED' | null
+  diffPercent: number | null
+}
+
+export interface DayPoint {
+  date: string
+  orders: number
+  value: number
+}
+
+export interface OrderTotals {
+  byStatus: Record<'CONFIRMED' | 'DELIVERED' | 'CANCELLED', number>
+  value: number
+  quantity: number
+}
+
+export interface AdminAnalytics {
+  days: number
+  users: { byRole: Partial<Record<Role, number>>; pending: number; suspended: number; newInPeriod: number }
+  trade: {
+    listingsOpen: number
+    listingsInPeriod: number
+    offersInPeriod: number
+    offersAccepted: number
+    offersDecided: number
+    acceptRatePercent: number | null
+    avgStepsToDeal: number | null
+  }
+  orders: OrderTotals
+  byCrop: CropDeals[]
+  daily: DayPoint[]
+  transport: { byStatus: Record<string, number>; fareTotal: number; distanceTotalKm: number }
+  prices: { realRows: number; demoRows: number; latestRealDate: string | null; marketsReporting: number; uploadsInPeriod: number }
+}
+
+export interface MyAnalytics {
+  days: number
+  role: Role
+  orders: OrderTotals
+  byCrop: CropDeals[]
+  daily: DayPoint[]
+  offersWaitingForYou: number
+  listingsOpen?: number
+  quantityOnOffer?: number
+  transportFareTotal?: number
+}
+
+export interface TransporterAnalytics {
+  days: number
+  tripsByStatus: Record<'ACCEPTED' | 'PICKED_UP' | 'DELIVERED', number>
+  deliveredFareTotal: number
+  deliveredDistanceKm: number
+  deliveredQuantity: number
+  vehicles: number
+  openTripsNow: number
+}
+
+/**
+ * Downloads a CSV report. A plain link cannot send the login token, so the file is fetched
+ * with the token and handed to the browser as a download.
+ */
+export async function downloadReport(path: string): Promise<void> {
+  const headers: Record<string, string> = {}
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { headers })
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Network error')
+  }
+  if (!response.ok) {
+    const err = (safeJson(await response.text()) ?? {}) as { code?: string; message?: string }
+    if (response.status === 401 && token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    throw new ApiError(response.status, err.code ?? 'UNKNOWN', err.message ?? `HTTP ${response.status}`)
+  }
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'smart-krishi-report.csv'
+  const url = URL.createObjectURL(await response.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
 export const api = {
   health: (signal?: AbortSignal) => apiRequest<HealthResponse>('GET', '/api/health', undefined, signal),
   districts: (signal?: AbortSignal) => apiRequest<District[]>('GET', '/api/districts', undefined, signal),
@@ -698,6 +897,11 @@ export const api = {
   },
   adminImportBatches: (signal?: AbortSignal) => apiRequest<ImportBatch[]>('GET', '/api/admin/prices/imports', undefined, signal),
   adminUndoImport: (id: number) => apiRequest<{ pricesRemoved: number }>('DELETE', `/api/admin/prices/imports/${id}`),
+  feedStatus: (signal?: AbortSignal) => apiRequest<FeedStatus>('GET', '/api/admin/price-feed', undefined, signal),
+  feedRunNow: () => apiRequest<FeedRun>('POST', '/api/admin/price-feed/run'),
+  feedAddAlias: (body: { kind: 'MARKET' | 'CROP'; externalName: string; targetId?: number; ignore?: boolean }) =>
+    apiRequest<FeedAlias>('POST', '/api/admin/price-feed/aliases', body),
+  feedDeleteAlias: (id: number) => apiRequest<void>('DELETE', `/api/admin/price-feed/aliases/${id}`),
   // Phase 4
   netReturnDefaults: (signal?: AbortSignal) => apiRequest<NetReturnDefaults>('GET', '/api/net-return/defaults', undefined, signal),
   netReturnEstimate: (req: EstimateRequest) => apiRequest<EstimateResponse>('POST', '/api/net-return/estimate', req),
@@ -738,6 +942,19 @@ export const api = {
   adminAnomalies: (days: number, signal?: AbortSignal) => apiRequest<AnomalyReport>('GET', `/api/admin/anomalies?days=${days}`, undefined, signal),
   buyerMatches: (signal?: AbortSignal) => apiRequest<MatchResponse>('GET', '/api/buyer/matches', undefined, signal),
   assistantChat: (message: string) => apiRequest<AssistantAnswer>('POST', '/api/assistant/chat', { message }),
+  // Phase 7
+  notifications: (signal?: AbortSignal) => apiRequest<NotificationList>('GET', '/api/notifications?limit=50', undefined, signal),
+  unreadCount: (signal?: AbortSignal) => apiRequest<{ unread: number }>('GET', '/api/notifications/unread-count', undefined, signal),
+  markNotificationRead: (id: number) => apiRequest<void>('POST', `/api/notifications/${id}/read`),
+  markAllNotificationsRead: () => apiRequest<{ marked: number }>('POST', '/api/notifications/read-all'),
+  myAlerts: (signal?: AbortSignal) => apiRequest<PriceAlert[]>('GET', '/api/alerts', undefined, signal),
+  createAlert: (p: AlertPayload) => apiRequest<PriceAlert>('POST', '/api/alerts', p),
+  deleteAlert: (id: number) => apiRequest<void>('DELETE', `/api/alerts/${id}`),
+  adminAnalytics: (days: number, signal?: AbortSignal) => apiRequest<AdminAnalytics>('GET', `/api/admin/analytics?days=${days}`, undefined, signal),
+  myAnalytics: (role: 'FARMER' | 'BUYER', days: number, signal?: AbortSignal) =>
+    apiRequest<MyAnalytics>('GET', `/api/${role === 'FARMER' ? 'farmer' : 'buyer'}/analytics?days=${days}`, undefined, signal),
+  transporterAnalytics: (days: number, signal?: AbortSignal) =>
+    apiRequest<TransporterAnalytics>('GET', `/api/transport/analytics?days=${days}`, undefined, signal),
 }
 
 /** Where each role lands after logging in. */

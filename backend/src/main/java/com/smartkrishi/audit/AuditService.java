@@ -17,6 +17,9 @@ public class AuditService {
     public static final String ADMIN_CREATED = "ADMIN_CREATED";
     public static final String PRICES_IMPORTED = "PRICES_IMPORTED";
     public static final String PRICE_IMPORT_UNDONE = "PRICE_IMPORT_UNDONE";
+    public static final String PRICE_FEED_RUN = "PRICE_FEED_RUN";
+    public static final String PRICE_FEED_ALIAS_ADDED = "PRICE_FEED_ALIAS_ADDED";
+    public static final String PRICE_FEED_ALIAS_REMOVED = "PRICE_FEED_ALIAS_REMOVED";
     public static final String MARKET_LOCATION_CHANGED = "MARKET_LOCATION_CHANGED";
     public static final String LISTING_CREATED = "LISTING_CREATED";
     public static final String LISTING_WITHDRAWN = "LISTING_WITHDRAWN";

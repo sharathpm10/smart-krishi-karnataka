@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { DASHBOARD_PATH } from '../lib/api'
 import { LanguageSwitch } from '../components/LanguageSwitch'
+import { NotificationBell } from '../pages/alerts/NotificationBell'
 
 /** Header + page content. Used by every page. */
 export function AppLayout() {
@@ -34,6 +35,8 @@ export function AppLayout() {
                 <NavLink to="/assistant" className={linkClass}>{t('nav.assistant')}</NavLink>
                 {user.role === 'ADMIN' && <NavLink to="/admin/prices" className={linkClass}>{t('nav.priceData')}</NavLink>}
                 {user.role === 'ADMIN' && <NavLink to="/admin/price-checks" className={linkClass}>{t('nav.priceChecks')}</NavLink>}
+                {user.role === 'ADMIN' && <NavLink to="/admin/analytics" className={linkClass}>{t('nav.analytics')}</NavLink>}
+                {user.role !== 'ADMIN' && <NotificationBell />}
                 <span className="hidden px-2 text-sm text-green-100 sm:inline">
                   {user.fullName} · {t(`roles.${user.role}`)}
                 </span>

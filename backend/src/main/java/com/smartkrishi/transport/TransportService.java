@@ -1,6 +1,8 @@
 package com.smartkrishi.transport;
 
 import com.smartkrishi.audit.AuditService;
+import com.smartkrishi.notify.NotificationService;
+import com.smartkrishi.notify.NotificationService.Details;
 import com.smartkrishi.common.ApiException;
 import com.smartkrishi.netreturn.DistanceService;
 import com.smartkrishi.netreturn.DistanceService.DistanceResult;
@@ -64,14 +66,16 @@ public class TransportService {
     private final OrderService orders;
     private final DistanceService distances;
     private final AuditService audit;
+    private final NotificationService notifications;
 
     public TransportService(JdbcTemplate jdbc, Me me, OrderService orders, DistanceService distances,
-                            AuditService audit) {
+                            AuditService audit, NotificationService notifications) {
         this.jdbc = jdbc;
         this.me = me;
         this.orders = orders;
         this.distances = distances;
         this.audit = audit;
+        this.notifications = notifications;
     }
 
     // ================================================================ farmer / buyer side
@@ -248,6 +252,7 @@ public class TransportService {
             throw new ApiException(HttpStatus.CONFLICT, "TRANSPORT_TAKEN", "This trip is no longer available");
         }
         audit.log(user.id(), AuditService.TRANSPORT_ACCEPTED, "TRANSPORT", requestId, "vehicle " + vehicleId, http);
+        tellBothSides(t, NotificationService.TRANSPORT_ACCEPTED);
         return job(requestId, user.id());
     }
 
@@ -274,6 +279,8 @@ public class TransportService {
         jdbc.update("UPDATE transport_requests SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                 to, requestId);
         audit.log(user.id(), AuditService.TRANSPORT_STATUS_CHANGED, "TRANSPORT", requestId, from + " -> " + to, http);
+        tellBothSides(t, "PICKED_UP".equals(to) ? NotificationService.TRANSPORT_PICKED_UP
+                : NotificationService.TRANSPORT_DELIVERED);
         return job(requestId, user.id());
     }
 
@@ -287,6 +294,16 @@ public class TransportService {
     private TransportDto job(long requestId, long transporterId) {
         return jdbc.query(SELECT + " WHERE t.id = ? AND t.transporter_id = ?", (rs, n) -> map(rs, true),
                 requestId, transporterId).get(0);
+    }
+
+    /** The farmer and the buyer of the order both hear about their trip. */
+    private void tellBothSides(Map<String, Object> request, String type) {
+        long orderId = ((Number) request.get("order_id")).longValue();
+        Map<String, Object> o = jdbc.queryForMap("SELECT farmer_id, buyer_id, crop_id FROM orders WHERE id = ?", orderId);
+        Details d = Details.deal(((Number) o.get("crop_id")).longValue(), null,
+                (BigDecimal) request.get("quantity_quintal"), orderId);
+        notifications.notify(((Number) o.get("farmer_id")).longValue(), type, d);
+        notifications.notify(((Number) o.get("buyer_id")).longValue(), type, d);
     }
 
     private Map<String, Object> lockRequest(long id) {

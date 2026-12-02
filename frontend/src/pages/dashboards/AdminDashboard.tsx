@@ -46,6 +46,7 @@ export function AdminDashboard() {
 
       <FeatureLinkCard icon="📤" title={t('dashboard.admin.priceData')} text={t('dashboard.admin.priceDataText')} to="/admin/prices" cta={t('nav.priceData')} />
       <FeatureLinkCard icon="🔎" title={t('dashboard.admin.priceChecks')} text={t('dashboard.admin.priceChecksText')} to="/admin/price-checks" cta={t('nav.priceChecks')} />
+      <FeatureLinkCard icon="📈" title={t('dashboard.admin.analytics')} text={t('dashboard.admin.analyticsText')} to="/admin/analytics" cta={t('nav.analytics')} />
 
       {summary.state.kind === 'success' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

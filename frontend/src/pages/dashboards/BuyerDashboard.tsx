@@ -31,6 +31,8 @@ export function BuyerDashboard() {
         <FeatureLinkCard icon="📦" title={t('dashboard.orders')} text={t('dashboard.ordersText')} to="/orders" cta={t('nav.orders')} />
         <FeatureLinkCard icon="🎯" title={t('dashboard.buyer.matching')} text={t('dashboard.buyer.matchingText')} to="/buyer/market" cta={t('nav.market')} />
         <FeatureLinkCard icon="💬" title={t('dashboard.assistant')} text={t('dashboard.assistantText')} to="/assistant" cta={t('nav.assistant')} />
+        <FeatureLinkCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} to="/alerts" cta={t('alerts.manage')} />
+        <FeatureLinkCard icon="📈" title={t('dashboard.summary')} text={t('dashboard.summaryTextBuyer')} to="/summary" cta={t('dashboard.openSummary')} />
       </ComingSoonGrid>
     </div>
   )

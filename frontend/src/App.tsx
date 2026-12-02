@@ -20,6 +20,11 @@ import { TransporterTripsPage } from './pages/transport/TransporterTripsPage'
 import { AssistantPage } from './pages/insights/AssistantPage'
 import { PhotoCheckPage } from './pages/insights/PhotoCheckPage'
 import { PriceChecksPage } from './pages/insights/PriceChecksPage'
+import { NotificationsPage } from './pages/alerts/NotificationsPage'
+import { AlertsPage } from './pages/alerts/AlertsPage'
+import { AdminAnalyticsPage } from './pages/analytics/AdminAnalyticsPage'
+import { MySummaryPage } from './pages/analytics/MySummaryPage'
+import { TransporterEarningsPage } from './pages/analytics/TransporterEarningsPage'
 
 /** All pages of the app. Each dashboard is only for its own role. */
 const router = createBrowserRouter([
@@ -43,6 +48,11 @@ const router = createBrowserRouter([
       { path: '/assistant', element: <RequireRole><AssistantPage /></RequireRole> },
       { path: '/photo-check', element: <RequireRole><PhotoCheckPage /></RequireRole> },
       { path: '/admin/price-checks', element: <RequireRole role="ADMIN"><PriceChecksPage /></RequireRole> },
+      { path: '/notifications', element: <RequireRole><NotificationsPage /></RequireRole> },
+      { path: '/alerts', element: <RequireRole roles={['FARMER', 'BUYER', 'TRANSPORTER']}><AlertsPage /></RequireRole> },
+      { path: '/admin/analytics', element: <RequireRole role="ADMIN"><AdminAnalyticsPage /></RequireRole> },
+      { path: '/summary', element: <RequireRole roles={['FARMER', 'BUYER']}><MySummaryPage /></RequireRole> },
+      { path: '/transport/earnings', element: <RequireRole role="TRANSPORTER"><TransporterEarningsPage /></RequireRole> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

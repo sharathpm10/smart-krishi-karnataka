@@ -3,6 +3,7 @@ package com.smartkrishi.admin;
 import com.smartkrishi.audit.AuditLog;
 import com.smartkrishi.audit.AuditLogRepository;
 import com.smartkrishi.audit.AuditService;
+import com.smartkrishi.notify.NotificationService;
 import com.smartkrishi.auth.AuthDtos.UserDto;
 import com.smartkrishi.auth.CurrentUser;
 import com.smartkrishi.auth.UserMapper;
@@ -53,8 +54,11 @@ public class AdminController {
     private final UserRepository users;
     private final AuditLogRepository auditLogs;
     private final AuditService audit;
+    private final NotificationService notifications;
 
-    public AdminController(UserRepository users, AuditLogRepository auditLogs, AuditService audit) {
+    public AdminController(UserRepository users, AuditLogRepository auditLogs, AuditService audit,
+                           NotificationService notifications) {
+        this.notifications = notifications;
         this.users = users;
         this.auditLogs = auditLogs;
         this.audit = audit;
@@ -93,6 +97,10 @@ public class AdminController {
         target.changeStatus(req.status(), req.note() == null || req.note().isBlank() ? null : req.note().trim());
         audit.log(CurrentUser.id(), AuditService.USER_STATUS_CHANGED, "USER", target.getId(),
                 old + " -> " + req.status(), http);
+        if (old != req.status() && req.status() == UserStatus.ACTIVE) {
+            // suspended or rejected users cannot log in, so only "you are verified" is worth telling
+            notifications.notify(target.getId(), NotificationService.ACCOUNT_ACTIVE, NotificationService.Details.none());
+        }
         return UserMapper.toDto(target);
     }
 

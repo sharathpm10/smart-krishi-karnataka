@@ -7,6 +7,9 @@ spring:
     username: sa
     password: ""
 app:
+  data-gov-in:
+    api-key: ""       # no real calls in tests; FeedIntegrationTest uses a fake server
+    cron: "-"         # never on a timer in tests
   ml-service-url: http://localhost:1   # nothing listens here: ML must show DOWN
   security:
     jwt-secret: test-only-secret-that-is-at-least-32-bytes-long

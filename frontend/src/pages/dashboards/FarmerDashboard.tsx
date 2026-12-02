@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useErrorMessage } from '../../components/ui'
-import { AccountCard, ComingSoonCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
+import { AccountCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
 
 /** Kept deliberately simple: big text, few choices. */
 export function FarmerDashboard() {
@@ -26,7 +26,8 @@ export function FarmerDashboard() {
         <FeatureLinkCard icon="📦" title={t('dashboard.orders')} text={t('dashboard.ordersText')} to="/orders" cta={t('nav.orders')} />
         <FeatureLinkCard icon="📷" title={t('dashboard.farmer.photo')} text={t('dashboard.farmer.photoText')} to="/photo-check" cta={t('dashboard.openPhoto')} />
         <FeatureLinkCard icon="💬" title={t('dashboard.assistant')} text={t('dashboard.assistantText')} to="/assistant" cta={t('nav.assistant')} />
-        <ComingSoonCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} phase={7} />
+        <FeatureLinkCard icon="🔔" title={t('dashboard.farmer.alerts')} text={t('dashboard.farmer.alertsText')} to="/alerts" cta={t('alerts.manage')} />
+        <FeatureLinkCard icon="📈" title={t('dashboard.summary')} text={t('dashboard.summaryTextFarmer')} to="/summary" cta={t('dashboard.openSummary')} />
       </ComingSoonGrid>
     </div>
   )

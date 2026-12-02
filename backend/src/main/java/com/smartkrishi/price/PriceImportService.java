@@ -1,6 +1,7 @@
 package com.smartkrishi.price;
 
 import com.smartkrishi.audit.AuditService;
+import com.smartkrishi.notify.AlertService;
 import com.smartkrishi.common.ApiException;
 import com.smartkrishi.price.PriceDtos.ImportResult;
 import com.smartkrishi.price.PriceDtos.RowError;
@@ -49,8 +50,10 @@ public class PriceImportService {
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;
+    private final AlertService alerts;
 
-    public PriceImportService(JdbcTemplate jdbc, AuditService audit) {
+    public PriceImportService(JdbcTemplate jdbc, AuditService audit, AlertService alerts) {
+        this.alerts = alerts;
         this.jdbc = jdbc;
         this.audit = audit;
     }
@@ -179,6 +182,9 @@ public class PriceImportService {
                 imported, duplicate, batchId);
         audit.log(adminId, AuditService.PRICES_IMPORTED, "PRICE_BATCH", batchId,
                 sourceCode + ": " + imported + " saved, " + duplicate + " duplicates, file " + fileName, http);
+        if (imported > 0) {
+            alerts.checkBatch(batchId);
+        }
         return new ImportResult(true, batchId, dataLines.size(), imported, duplicate, List.of(), false);
     }
 
@@ -218,7 +224,7 @@ public class PriceImportService {
             ps.setString(2, reference);
             ps.setString(3, fileName);
             ps.setInt(4, total);
-            ps.setLong(5, adminId);
+            ps.setObject(5, adminId); // null for automatic imports (no admin behind them)
             return ps;
         }, keys);
         return keys.getKey().longValue();

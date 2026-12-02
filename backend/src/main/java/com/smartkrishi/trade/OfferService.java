@@ -1,6 +1,8 @@
 package com.smartkrishi.trade;
 
 import com.smartkrishi.audit.AuditService;
+import com.smartkrishi.notify.NotificationService;
+import com.smartkrishi.notify.NotificationService.Details;
 import com.smartkrishi.common.ApiException;
 import com.smartkrishi.trade.TradeDtos.OfferDto;
 import com.smartkrishi.trade.TradeDtos.OfferEvent;
@@ -48,8 +50,10 @@ public class OfferService {
     private final JdbcTemplate jdbc;
     private final Me me;
     private final AuditService audit;
+    private final NotificationService notifications;
 
-    public OfferService(JdbcTemplate jdbc, Me me, AuditService audit) {
+    public OfferService(JdbcTemplate jdbc, Me me, AuditService audit, NotificationService notifications) {
+        this.notifications = notifications;
         this.jdbc = jdbc;
         this.me = me;
         this.audit = audit;
@@ -86,6 +90,8 @@ public class OfferService {
         event(offerId, "BUYER", "OFFER", req.pricePerQuintal(), req.quantityQuintal(), req.message());
         audit.log(buyer.id(), AuditService.OFFER_MADE, "OFFER", offerId,
                 req.quantityQuintal() + " q at Rs " + req.pricePerQuintal() + " on listing " + listingId, http);
+        notifications.notify(((Number) listing.get("farmer_id")).longValue(), NotificationService.OFFER_RECEIVED,
+                Details.deal(cropOf(listing), req.pricePerQuintal(), req.quantityQuintal(), offerId));
         return get(offerId, buyer);
     }
 
@@ -131,6 +137,8 @@ public class OfferService {
         event(offerId, side, "COUNTER", req.pricePerQuintal(), req.quantityQuintal(), req.message());
         audit.log(user.id(), AuditService.OFFER_COUNTERED, "OFFER", offerId,
                 req.quantityQuintal() + " q at Rs " + req.pricePerQuintal(), http);
+        notifications.notify(otherSide(offer, listing, side), NotificationService.OFFER_COUNTERED,
+                Details.deal(cropOf(listing), req.pricePerQuintal(), req.quantityQuintal(), offerId));
         return get(offerId, user);
     }
 
@@ -191,6 +199,8 @@ public class OfferService {
         }
         audit.log(user.id(), AuditService.OFFER_ACCEPTED, "ORDER", orderId,
                 "offer " + offerId + ": " + qty + " q at Rs " + price + " = Rs " + total, http);
+        notifications.notify(otherSide(offer, listing, side), NotificationService.OFFER_ACCEPTED,
+                Details.deal(cropOf(listing), price, qty, orderId));
         return get(offerId, user);
     }
 
@@ -206,6 +216,8 @@ public class OfferService {
                 side, offerId);
         event(offerId, side, "REJECT", null, null, null);
         audit.log(user.id(), AuditService.OFFER_REJECTED, "OFFER", offerId, null, http);
+        notifications.notify(otherSide(offer, listing, side), NotificationService.OFFER_REJECTED,
+                Details.deal(cropOf(listing), null, null, offerId));
         return get(offerId, user);
     }
 
@@ -223,6 +235,8 @@ public class OfferService {
                 offerId);
         event(offerId, "BUYER", "WITHDRAW", null, null, null);
         audit.log(user.id(), AuditService.OFFER_WITHDRAWN, "OFFER", offerId, null, http);
+        notifications.notify(otherSide(offer, listing, side), NotificationService.OFFER_WITHDRAWN,
+                Details.deal(cropOf(listing), null, null, offerId));
         return get(offerId, user);
     }
 
@@ -255,6 +269,16 @@ public class OfferService {
             throw notFound();
         }
         return ids.get(0);
+    }
+
+    private static long cropOf(Map<String, Object> listing) {
+        return ((Number) listing.get("crop_id")).longValue();
+    }
+
+    /** The user who must hear about a move made by {@code side}. */
+    private static long otherSide(Map<String, Object> offer, Map<String, Object> listing, String side) {
+        return "BUYER".equals(side) ? ((Number) listing.get("farmer_id")).longValue()
+                : ((Number) offer.get("buyer_id")).longValue();
     }
 
     private Map<String, Object> lockListing(long listingId) {

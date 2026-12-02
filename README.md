@@ -3,7 +3,7 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 6.** Registration and login (JWT, BCrypt), four roles, admin verification,
+> **Status: Phase 7 + automatic daily prices.** Registration and login (JWT, BCrypt), four roles, admin verification,
 > audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
 > prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
 > and an explainable net-return calculator that compares markets after transport, loading,
@@ -12,7 +12,10 @@ recommendation and farmer–buyer–transport connectivity platform for Karnatak
 > oversell, and transport requests with a fixed, transparent fare for verified transporters (Phase 5);
 > short-term price forecasts chosen by backtesting, robust price checks for unusual values,
 > rule-based buyer suggestions, a rule-based Kannada/English assistant and an on-device photo
-> quality check (Phase 6).
+> quality check (Phase 6); in-app notifications, price alerts, analytics, CSV reports and
+> OWASP-mapped security tests (Phase 7, see `docs/security.md`); and an automatic daily import
+> of Karnataka mandi prices from the data.gov.in open data API (Agmarknet data), with name matching
+> the admin controls.
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -27,7 +30,9 @@ Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (
 `docs/guides/04-phase3-market-prices.md` (Phase 3)
 `docs/guides/05-phase4-net-return.md` (Phase 4)
 `docs/guides/06-phase5-listings-orders-transport.md` (Phase 5)
-and **`docs/guides/07-phase6-forecast-insights.md`** (Phase 6).
+`docs/guides/07-phase6-forecast-insights.md` (Phase 6)
+`docs/guides/08-phase7-alerts-analytics-security.md` (Phase 7)
+and **`docs/guides/09-automatic-daily-prices.md`** (automatic daily prices).
 
 ## API so far
 | Method | URL | What it returns |
@@ -48,6 +53,9 @@ and **`docs/guides/07-phase6-forecast-insights.md`** (Phase 6).
 | GET | `/api/prices/sources` | Where prices come from, and which source is DEMO |
 | POST | `/api/admin/prices/import` | Upload a price CSV (ADMIN, all-or-nothing) |
 | GET / DELETE | `/api/admin/prices/imports`, `/api/admin/prices/imports/{id}` | List uploads / undo an upload (ADMIN) |
+| GET | `/api/admin/price-feed` | Automatic import: key set or not (never the key), next run, last runs, names not matched (ADMIN) |
+| POST | `/api/admin/price-feed/run` | Import from data.gov.in now (ADMIN; 409 `NO_API_KEY` without a key) |
+| POST / DELETE | `/api/admin/price-feed/aliases`, `/api/admin/price-feed/aliases/{id}` | Match a feed name to a market/crop, or ignore it (ADMIN) |
 | GET | `/api/net-return/defaults` | Default cost assumptions, vehicle presets, saved location (any logged-in user) |
 | POST | `/api/net-return/estimate` | Markets ranked by estimated net return, with a full cost breakdown |
 | PUT | `/api/farmer/location` | Farmer saves their farm location (FARMER) |
@@ -72,9 +80,16 @@ and **`docs/guides/07-phase6-forecast-insights.md`** (Phase 6).
 | GET | `/api/buyer/matches` | Open listings ranked for this buyer, every point explained (BUYER) |
 | POST | `/api/assistant/chat` | Rule-based answers about prices, forecasts, offers and orders (any logged-in user) |
 | POST | `ml-service: /forecast`, `/anomalies` | Called only by the backend |
+| GET | `/api/notifications`, `/api/notifications/unread-count` | My in-app notifications (any logged-in user) |
+| POST | `/api/notifications/{id}/read`, `/api/notifications/read-all` | Mark my notifications as read |
+| GET / POST / DELETE | `/api/alerts`, `/api/alerts/{id}` | My price alerts (up to 10) |
+| GET | `/api/admin/analytics?days=30` | Platform counts and sums (ADMIN) |
+| GET | `/api/farmer/analytics`, `/api/buyer/analytics`, `/api/transport/analytics` | My own deals or trips |
+| GET | `/api/admin/reports/orders.csv`, `prices.csv`, `users.csv` | CSV reports without phones or passwords (ADMIN) |
+| GET | `/api/farmer/reports/orders.csv`, `/api/buyer/reports/orders.csv` | My orders as CSV |
 
 ## Tests
-- Backend: `cd backend` → `.\mvnw.cmd test` (uses an in-memory database, MySQL not needed)
+- Backend: `cd backend` → `.\mvnw.cmd test` (60 tests, including 8 security tests and 5 for the data.gov.in import; uses an in-memory database, MySQL not needed)
 - Frontend: `cd frontend` → `npm run build`
 - ML service: `cd ml-service` → `python -m pytest`
 
