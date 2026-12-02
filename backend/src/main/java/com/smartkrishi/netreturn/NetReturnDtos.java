@@ -51,6 +51,7 @@ public final class NetReturnDtos {
     public record MarketResult(
             Long marketId, String marketCode, String marketNameEn, String marketNameKn,
             String districtNameEn, String districtNameKn, boolean locationApproximate,
+            double latitude, double longitude, // for the map
             double distanceKm,
             // the price used
             LocalDate priceDate, long priceDaysOld, String variety, String sourceCode, boolean demo,

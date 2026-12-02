@@ -3,6 +3,8 @@ package com.smartkrishi.price;
 import com.smartkrishi.common.ApiException;
 import com.smartkrishi.price.PriceDtos.BatchDto;
 import com.smartkrishi.price.PriceDtos.HistoryPoint;
+import com.smartkrishi.price.PriceDtos.MapMarket;
+import com.smartkrishi.price.PriceDtos.PriceMap;
 import com.smartkrishi.price.PriceDtos.LatestPrices;
 import com.smartkrishi.price.PriceDtos.PriceHistory;
 import com.smartkrishi.price.PriceDtos.PriceRow;
@@ -79,6 +81,42 @@ public class PriceQueryService {
         }, args.toArray());
         return new LatestPrices(cropId, (String) crop.get("name_en"), (String) crop.get("name_kn"),
                 (String) crop.get("unit"), today, STALE_AFTER_DAYS, rows);
+    }
+
+    /**
+     * The price map: every active market that has a location, with its latest price for one crop.
+     * When a market has several rows for its latest day (varieties, sources), the same rule as the
+     * net-return calculator picks one: a real price beats a DEMO price, then the most recently added.
+     */
+    public PriceMap map(long cropId) {
+        LatestPrices latest = latest(cropId, null);
+        Map<Long, PriceRow> byMarket = new java.util.HashMap<>();
+        for (PriceRow r : latest.rows()) {
+            byMarket.merge(r.marketId(), r, (a, b) -> a.demo() != b.demo() ? (a.demo() ? b : a)
+                    : (b.addedAt().isAfter(a.addedAt()) ? b : a));
+        }
+        int[] noLocation = {0};
+        List<MapMarket> markets = new ArrayList<>();
+        jdbc.query("""
+                SELECT m.id, m.code, m.name_en, m.name_kn, d.name_en AS d_en, d.name_kn AS d_kn,
+                       m.latitude, m.longitude, m.location_note
+                FROM markets m JOIN districts d ON d.id = m.district_id
+                WHERE m.active = TRUE
+                ORDER BY m.name_en
+                """, rs -> {
+            Object lat = rs.getObject("latitude");
+            Object lng = rs.getObject("longitude");
+            if (lat == null || lng == null) {
+                noLocation[0]++;
+                return;
+            }
+            long id = rs.getLong("id");
+            markets.add(new MapMarket(id, rs.getString("code"), rs.getString("name_en"), rs.getString("name_kn"),
+                    rs.getString("d_en"), rs.getString("d_kn"), rs.getDouble("latitude"), rs.getDouble("longitude"),
+                    !"VERIFIED".equals(rs.getString("location_note")), byMarket.get(id)));
+        });
+        return new PriceMap(cropId, latest.cropNameEn(), latest.cropNameKn(), latest.unit(), latest.today(),
+                latest.staleAfterDays(), noLocation[0], markets);
     }
 
     /** Price history of one crop in one market for the last N days, oldest first. */

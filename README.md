@@ -3,7 +3,7 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 8 complete, plus more real-data markets and vegetables (version 0.9.0).** Registration and login (JWT, BCrypt), four roles, admin verification,
+> **Status: Phase 8 complete, plus real-data markets and crops from the price feed (version 0.11.0: 68 APMC markets, 75 crops, and a price map).** Registration and login (JWT, BCrypt), four roles, admin verification,
 > audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
 > prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
 > and an explainable net-return calculator that compares markets after transport, loading,
@@ -51,7 +51,9 @@ Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (
 `docs/guides/08-phase7-alerts-analytics-security.md` (Phase 7)
 `docs/guides/09-automatic-daily-prices.md` (automatic daily prices)
 `docs/guides/10-phase8-deployment-docs-report.md` (Phase 8)
-and **`docs/guides/11-demo-ready-real-data.md`** (more markets and vegetables, demo checklist).
+**`docs/guides/11-demo-ready-real-data.md`** (more markets and vegetables, demo checklist)
+**`docs/guides/12-feed-markets-and-crops.md`** (the rest of the feed names, V9)
+and **`docs/guides/13-price-map.md`** (price map).
 
 ## API (full list with roles: `docs/api.md`)
 | Method | URL | What it returns |

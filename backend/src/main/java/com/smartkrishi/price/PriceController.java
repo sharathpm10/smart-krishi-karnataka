@@ -2,6 +2,7 @@ package com.smartkrishi.price;
 
 import com.smartkrishi.price.PriceDtos.LatestPrices;
 import com.smartkrishi.price.PriceDtos.PriceHistory;
+import com.smartkrishi.price.PriceDtos.PriceMap;
 import com.smartkrishi.price.PriceDtos.SourceDto;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,12 @@ public class PriceController {
     @GetMapping("/latest")
     public LatestPrices latest(@RequestParam long cropId, @RequestParam(required = false) Long districtId) {
         return prices.latest(cropId, districtId);
+    }
+
+    /** Every market with a location, and its latest price for this crop (for the price map). */
+    @GetMapping("/map")
+    public PriceMap map(@RequestParam long cropId) {
+        return prices.map(cropId);
     }
 
     @GetMapping("/history")

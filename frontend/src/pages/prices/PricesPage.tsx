@@ -77,6 +77,7 @@ export function PricesPage() {
       <div>
         <h1 className="text-2xl font-semibold sm:text-3xl">{t('prices.title')}</h1>
         <p className="mt-1 text-stone-600">{t('prices.intro')}</p>
+        <Link to="/prices/map" className="mr-4 mt-2 inline-block font-semibold text-green-800 underline">🗺 {t('priceMap.openFromPrices')}</Link>
         {user && user.role !== 'ADMIN' && (
           <Link to="/alerts" className="mt-2 inline-block font-semibold text-green-800 underline">🔔 {t('alerts.setFromPrices')}</Link>
         )}

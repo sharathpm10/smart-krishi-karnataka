@@ -4,7 +4,7 @@ All endpoints are under `/api`. Answers are JSON (CSV reports are `text/csv`).
 Send the login token as `Authorization: Bearer <token>`. Errors look like
 `{"code":"PRICE_INVALID","message":"...","fieldErrors":[...]}`; the code is stable and the app translates it.
 
-This list was generated from the controller source code (69 endpoints).
+This list was generated from the controller source code (70 endpoints).
 "Who" comes from the URL rules in `SecurityConfig`: `/api/admin/**` ADMIN, `/api/farmer/**` FARMER, `/api/buyer/**` BUYER, `/api/transport/**` TRANSPORTER. Services also check ownership (for example only an order's own farmer, buyer or transporter can open it) and account status (only verified accounts can trade).
 
 ## Health
@@ -42,6 +42,7 @@ This list was generated from the controller source code (69 endpoints).
 | GET | `/api/admin/prices/imports` | ADMIN | Last 50 uploads |
 | DELETE | `/api/admin/prices/imports/{id}` | ADMIN | Undo an upload and its prices |
 | GET | `/api/prices/latest` | any logged-in user | Latest price per market for a crop, with source, date, DEMO and freshness labels |
+| GET | `/api/prices/map` | any logged-in user | Every market with a location and its latest price for one crop (price map) |
 | GET | `/api/prices/history` | any logged-in user | Daily price history of a crop in a market |
 | GET | `/api/prices/sources` | any logged-in user | Price sources with DEMO flag |
 

@@ -21,7 +21,8 @@
     "priceChecks": "Price checks",
     "assistant": "Assistant",
     "notifications": "Notifications",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "priceMap": "Price map"
   },
   "common": {
     "loading": "Loading…",
@@ -917,5 +918,34 @@
     "remove": "Remove",
     "runOk_one": "{{count}} new price saved, {{duplicate}} were already stored.",
     "runOk_other": "{{count}} new prices saved, {{duplicate}} were already stored."
+  },
+  "priceMap": {
+    "title": "Price map",
+    "intro": "Every APMC market on a map of Karnataka, coloured by its latest price for the crop you choose. Prices are in ₹ per quintal (100 kg).",
+    "showEmpty": "Also show markets with no price for this crop",
+    "mapLabel": "Map of Karnataka APMC markets with the latest {{crop}} prices",
+    "legend": "Map legend",
+    "legendNoPrice": "No price yet",
+    "legendOld": "Price older than {{days}} days",
+    "legendDemo": "DEMO price (made up, for testing)",
+    "legendHighest": "Highest modal price",
+    "colourNote": "Colours split the markets with a price into five groups of about the same size, from the lowest (light) to the highest (dark) modal price.",
+    "notNetNote": "The highest price is not always the best market for you: transport, loading and commission change what you take home.",
+    "openNetReturn": "Compare net return instead",
+    "approxNote": "Most market locations are approximate (the town centre, not the exact market yard).",
+    "noLocation_one": "{{count}} market has no location yet and is not on the map.",
+    "noLocation_other": "{{count}} markets have no location yet and are not on the map.",
+    "noPrices": "No market has a price for this crop yet. Try another crop.",
+    "demoBanner": "Some prices on this map are DEMO prices (made up, for testing). They have a dashed outline.",
+    "demoLine": "DEMO price (made up, for testing)",
+    "noPriceLine": "No price for this crop yet",
+    "approxLine": "Location is approximate (town centre)",
+    "perQuintal": "per quintal",
+    "listTitle": "{{crop}}: {{count}} of {{total}} markets have a price",
+    "showOnMap": "Show on map",
+    "openFromPrices": "See these prices on a map",
+    "yourPlace": "Your place",
+    "netMapTitle": "On the map",
+    "netMapNote": "The blue dot is the starting place you entered. Darker green means a higher estimated net return; the starred market is the best one. The dashed line is a straight line, not the road."
   }
 }

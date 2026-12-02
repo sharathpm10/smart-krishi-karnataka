@@ -148,6 +148,9 @@ class NetReturnIntegrationTest {
         assertEquals(106200, ((Number) klr.get("netIfMaxPrice")).intValue());
         assertEquals(0, ((Number) klr.get("differenceVsNearest")).intValue());
         assertEquals(true, klr.get("locationApproximate"));
+        // the market's own location is sent too, for the map
+        assertEquals(KOLAR.lat(), ((Number) klr.get("latitude")).doubleValue(), 1e-9);
+        assertEquals(KOLAR.lng(), ((Number) klr.get("longitude")).doubleValue(), 1e-9);
 
         // Chikkaballapur APMC: transport = 2 trips x (straight line x 1.3) km x Rs 22.
         double km = DistanceService.haversineKm(KOLAR, CHIKKABALLAPUR) * 1.3;

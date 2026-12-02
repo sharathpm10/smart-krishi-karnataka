@@ -54,4 +54,18 @@ public final class PriceDtos {
                            String fileName, int rowsTotal, int rowsImported, int rowsDuplicate,
                            String uploadedByName, Instant createdAt, long pricesStillStored) {
     }
+
+    /**
+     * One market on the price map: where it is, and its latest price for the chosen crop
+     * (price = null when the market has no price for this crop yet).
+     * locationApproximate = true unless an admin verified the location.
+     */
+    public record MapMarket(Long marketId, String marketCode, String marketNameEn, String marketNameKn,
+                            String districtNameEn, String districtNameKn, double latitude, double longitude,
+                            boolean locationApproximate, PriceRow price) {
+    }
+
+    public record PriceMap(Long cropId, String cropNameEn, String cropNameKn, String unit, LocalDate today,
+                           int staleAfterDays, int marketsWithoutLocation, List<MapMarket> markets) {
+    }
 }

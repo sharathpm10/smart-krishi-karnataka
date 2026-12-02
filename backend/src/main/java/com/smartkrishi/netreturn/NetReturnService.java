@@ -120,7 +120,7 @@ public class NetReturnService {
             double netMin = q * p.minPrice().doubleValue() * (1 - pct) - fixed;
             double netMax = q * p.maxPrice().doubleValue() * (1 - pct) - fixed;
             results.add(new MarketResult(m.id(), m.code(), m.nameEn(), m.nameKn(), m.districtEn(), m.districtKn(),
-                    m.approximate(), Math.round(km * 10) / 10.0,
+                    m.approximate(), m.lat(), m.lng(), Math.round(km * 10) / 10.0,
                     p.priceDate(), p.daysOld(), p.variety(), p.sourceCode(), p.demo(),
                     Math.round(p.minPrice().doubleValue()), Math.round(modal), Math.round(p.maxPrice().doubleValue()),
                     trips, Math.round(gross), Math.round(transport), Math.round(loading), Math.round(fee),
@@ -152,7 +152,7 @@ public class NetReturnService {
 
     private static MarketResult withDifference(MarketResult r, long diff) {
         return new MarketResult(r.marketId(), r.marketCode(), r.marketNameEn(), r.marketNameKn(), r.districtNameEn(),
-                r.districtNameKn(), r.locationApproximate(), r.distanceKm(), r.priceDate(), r.priceDaysOld(),
+                r.districtNameKn(), r.locationApproximate(), r.latitude(), r.longitude(), r.distanceKm(), r.priceDate(), r.priceDaysOld(),
                 r.variety(), r.sourceCode(), r.demo(), r.minPrice(), r.modalPrice(), r.maxPrice(), r.trips(),
                 r.grossValue(), r.transportCost(), r.loadingCost(), r.marketFee(), r.commission(), r.otherCosts(),
                 r.totalCosts(), r.netReturn(), r.netPerQuintal(), r.netIfMinPrice(), r.netIfMaxPrice(), diff);

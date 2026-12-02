@@ -15,7 +15,7 @@
    • net-return calculator                      • price checks: modified z-score (MAD)
    • listings → offers → orders → transport
    • notifications, alerts, analytics, CSV
-     │  JDBC (Flyway migrations V1–V7)            ▲
+     │  JDBC (Flyway migrations V1–V9)            ▲
      ▼                                            │ optional
  MySQL 8 (utf8mb4)                           OSRM road distances
                                                   ▲
@@ -24,7 +24,7 @@
 
 | Layer | Main folders | Notes |
 |---|---|---|
-| Web app | `frontend/src/pages/*`, `lib/api.ts`, `i18n/locales/{en,kn}.json` | 824 translation keys in each language; every number comes from the API |
+| Web app | `frontend/src/pages/*`, `lib/api.ts`, `i18n/locales/{en,kn}.json` | 853 translation keys in each language; every number comes from the API |
 | Backend | `backend/src/main/java/com/smartkrishi/*` | One package per feature; JdbcTemplate with parameterised SQL |
 | ML service | `ml-service/app/forecast.py`, `anomaly.py` | Stateless; the backend sends the data, the service returns results |
 | Database | `backend/src/main/resources/db/migration` | Schema only changes through new Flyway files |

@@ -26,7 +26,8 @@ export function AppLayout() {
             {user ? (
               <>
                 <NavLink to={DASHBOARD_PATH[user.role]} end className={linkClass}>{t('nav.dashboard')}</NavLink>
-                <NavLink to="/prices" className={linkClass}>{t('nav.prices')}</NavLink>
+                <NavLink to="/prices" end className={linkClass}>{t('nav.prices')}</NavLink>
+                <NavLink to="/prices/map" className={linkClass}>{t('nav.priceMap')}</NavLink>
                 <NavLink to="/net-return" className={linkClass}>{t('nav.netReturn')}</NavLink>
                 {user.role === 'FARMER' && <NavLink to="/farmer/listings" className={linkClass}>{t('nav.listings')}</NavLink>}
                 {user.role === 'BUYER' && <NavLink to="/buyer/market" className={linkClass}>{t('nav.market')}</NavLink>}

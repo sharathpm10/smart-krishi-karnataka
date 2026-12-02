@@ -15,10 +15,10 @@ All numbers below were produced by running the tests, not estimated.
 | InsightsIntegrationTest | 2 | Forecast and price-check endpoints with the ML service |
 | MatchAndMlDownIntegrationTest | 3 | Buyer suggestion scores and reasons; clear message when ML service is down |
 | AlertsAnalyticsReportsIntegrationTest | 4 | Notifications per deal step, alert rules, analytics sums, CSV reports |
-| PriceFeedIntegrationTest | 4 | data.gov.in import against a fake server: filtering, matching, skipped rows, aliases, failures, key never exposed |
+| PriceFeedIntegrationTest | 6 | data.gov.in import against a fake server: filtering, matching, skipped rows, aliases, failures, key never exposed, real feed spellings added in V8 and V9 |
 | PriceFeedNoKeyIntegrationTest | 1 | Without a key the import is off and explains why |
 | ApiIntegrationTest | 4 | Health endpoint and basic API behaviour |
-| **Backend total** | **60** | **60 passed, 0 failed** in the sandbox, in alphabetical, reverse and default order (02-12-2026). On the student's Windows laptop every class shown in the pasted output passed; record the final `Tests run:` line there yourself |
+| **Backend total** | **62** | **62 passed, 0 failed** in the sandbox (02-12-2026, version 0.11.0; the price map checks are inside PriceIntegrationTest and NetReturnIntegrationTest). Version 0.8 had 60 and was also run in alphabetical, reverse and default order. On the student's Windows laptop every class shown in the pasted output passed; record the final `Tests run:` line there yourself |
 | ML service (pytest) | 8 | Forecast model choice and backtest error, modified z-score, health |
 
 Backend tests use an in-memory H2 database in MySQL mode; MySQL is not needed. Run them with `mvnw.cmd test` in `backend`, and `pytest` in `ml-service`.
@@ -29,11 +29,15 @@ One defect found by testing on Windows: two test classes shared crops, and the o
 
 Every phase was also run in a real browser (Chrome, Playwright) against MySQL, with screenshots in `docs/guides/phase*-screens`. Each run checked that the browser console had no errors.
 
+Version 0.11.0 (price map) was also checked in Chrome with Playwright, in English on a laptop screen and in Kannada on a phone screen: 68 markets drawn, popups, "Show on map", the net-return map with the starred best market, and no console errors. The sandbox network blocks OpenStreetMap, so the background map tiles were not visible in that check; they load on a normal internet connection.
+
 ## 3. Results observed with real data
 
 On 02-12-2026 the automatic import called the data.gov.in API with the student's key. It received **453 Karnataka rows** and saved **49 prices** for markets and crops in this app. The other rows were from Karnataka APMCs and crops that are not among the app's 20 markets and 19 crops; they are listed for the admin to match or ignore.
 
-Version 0.9.0 (migration V8) adds the 11 Karnataka APMC markets and 13 vegetables that appeared most often among those unmatched names, so later imports save more rows. Rice is still deliberately not matched to Paddy.
+Version 0.9.0 (migration V8) adds the 11 Karnataka APMC markets and 13 vegetables that appeared most often among those unmatched names. The evening import on 02-12-2026 then received **509 rows: 263 matched (191 new, 72 already stored), 245 not matched, 1 skipped**.
+
+Version 0.10.0 (migration V9) works through the remaining list of 99 unmatched names: 37 markets and 43 crops are added, 3 feed names are mapped to existing crops, and 8 processed products (rice, dals, dry grapes) are marked "not one of our crops", because the app compares farm-gate produce and milled rice is not paddy. Four names are left for the admin to decide: Chilly Capsicum, Gur(Jaggery), Ground Nut Seed and Banana - Green. A sandbox check sent all 99 names through the importer: only those four were left unmatched (Banana - Green matched there only because the test had mapped it earlier). On the student's laptop the same day's feed (509 Karnataka rows) was imported again after V9: **475 matched (212 new, 263 already stored), 15 not matched, 19 skipped**, up from 263 matched before V9.
 
 ## 4. Not tested
 

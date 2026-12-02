@@ -120,7 +120,7 @@ class PriceFeedIntegrationTest {
                   "variety":"Local","grade":"Medium","arrival_date":"%1$s","min_price":"1300","max_price":"2000","modal_price":"1700"},
                  {"state":"Karnataka","district":"Gulbarga","market":"Gulbarga","commodity":"Dry Chillies",
                   "variety":"Red","grade":"FAQ","arrival_date":"%1$s","min_price":"20000","max_price":"15000","modal_price":"18000"},
-                 {"state":"Karnataka","district":"Kolar","market":"Mulbagal","commodity":"Potato",
+                 {"state":"Karnataka","district":"Kolar","market":"Testpura","commodity":"Potato",
                   "variety":"Local","grade":"FAQ","arrival_date":"%1$s","min_price":"1500","max_price":"2400","modal_price":"2000"},
                  {"state":"Karnataka","district":"Tumkur","market":"Tumkur","commodity":"Coconut",
                   "variety":"Other","grade":"FAQ","arrival_date":"%2$s","min_price":"1000","max_price":"2000","modal_price":"1500"},
@@ -141,7 +141,7 @@ class PriceFeedIntegrationTest {
                 .andExpect(jsonPath("$.rowsImported").value(2))
                 // second Bangalore potato grade, the min>max chilli, the future-dated coconut
                 .andExpect(jsonPath("$.rowsInvalid").value(3))
-                // "Banana - Green" (crop) and "Mulbagal" (market)
+                // "Banana - Green" (crop) and "Testpura" (market)
                 .andExpect(jsonPath("$.rowsUnmatched").value(2))
                 .andReturn().getResponse().getContentAsString();
         assertThat(body).doesNotContain(FAKE_KEY);
@@ -166,7 +166,7 @@ class PriceFeedIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keyConfigured").value(true))
                 .andExpect(jsonPath("$.runs[0].rowsImported").value(2))
-                .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Mulbagal')].district").value("Kolar"))
+                .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Testpura')].district").value("Kolar"))
                 .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Banana - Green')].kind").value("CROP"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(status).doesNotContain(FAKE_KEY);
@@ -188,7 +188,7 @@ class PriceFeedIntegrationTest {
                 .andExpect(jsonPath("$.builtIn").value(false));
         mvc.perform(post("/api/admin/price-feed/aliases").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"kind\":\"MARKET\",\"externalName\":\"Mulbagal\",\"ignore\":true}"))
+                        .content("{\"kind\":\"MARKET\",\"externalName\":\"Testpura\",\"ignore\":true}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.ignored").value(true));
         // same name again -> 409; unknown kind -> 400; unknown crop -> 404
@@ -209,7 +209,7 @@ class PriceFeedIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rowsImported").value(1))      // the banana
                 .andExpect(jsonPath("$.rowsDuplicate").value(2))     // turmeric + potato already stored
-                .andExpect(jsonPath("$.rowsIgnored").value(1))       // Mulbagal
+                .andExpect(jsonPath("$.rowsIgnored").value(1))       // Testpura
                 .andExpect(jsonPath("$.rowsUnmatched").value(0));
         assertThat(feedPrices("BANANA")).isEqualTo(1);
 
@@ -223,7 +223,7 @@ class PriceFeedIntegrationTest {
 
         // remove the "ignore" again
         long aliasId = jdbc.queryForObject(
-                "SELECT id FROM price_feed_aliases WHERE kind = 'MARKET' AND external_name = 'mulbagal'", Long.class);
+                "SELECT id FROM price_feed_aliases WHERE kind = 'MARKET' AND external_name = 'testpura'", Long.class);
         mvc.perform(delete("/api/admin/price-feed/aliases/" + aliasId).header("Authorization", token))
                 .andExpect(status().isNoContent());
         mvc.perform(delete("/api/admin/price-feed/aliases/" + aliasId).header("Authorization", token))
@@ -300,8 +300,9 @@ class PriceFeedIntegrationTest {
                 .andExpect(jsonPath("$.status").value("OK"))
                 .andExpect(jsonPath("$.rowsMatched").value(5))
                 .andExpect(jsonPath("$.rowsImported").value(5))
-                // Bangarpet is now a market, but Rice is still not Paddy: left for the admin
-                .andExpect(jsonPath("$.rowsUnmatched").value(1));
+                // Bangarpet is now a market; Rice is not Paddy, and V9 marks it "not one of our crops"
+                .andExpect(jsonPath("$.rowsUnmatched").value(0))
+                .andExpect(jsonPath("$.rowsIgnored").value(1));
         assertThat(feedPrices("LADIESFINGER")).isEqualTo(1);
         assertThat(feedPrices("RIDGEGOURD")).isEqualTo(1);
         assertThat(feedPrices("CUCUMBER")).isEqualTo(1);
@@ -312,7 +313,58 @@ class PriceFeedIntegrationTest {
                 WHERE c.code = 'CUCUMBER'
                 """, String.class)).isEqualTo("CMN-APMC");
         mvc.perform(get("/api/admin/price-feed").header("Authorization", token))
-                .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Rice')].kind").value("CROP"))
+                .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Rice')]").isEmpty())
                 .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Bangarpet APMC')]").isEmpty());
+    }
+
+    @Test
+    @Order(6)
+    void v9MarketsAndCrops_matchTheFeedSpellings_andProcessedProductsAreIgnored() throws Exception {
+        CODE.set(200);
+        // exact spellings from the real feed's "not matched" list (02-12-2026)
+        String[][] rows = {
+            {"Dakshina Kannada", "Bantwala APMC", "Black pepper"},
+            {"Mandya", "K.R. Pet APMC", "Red gram/Arhar/Tur(whole)"},
+            {"Davangere", "HarappanaHalli APMC", "Bajra(Pearl Millet/Cumbu)"},
+            {"Vijayanagara", "H.B. Halli APMC", "Chikoos(Sapota)"},
+            {"Kodagu", "Somvarpet APMC", "Elephant Yam(Suran)/Amorphophallus"},
+            {"Kolar", "Srinivasapur APMC", "Cowpea(Veg)"},
+            {"Belagavi", "Kudchi APMC", "Sunflower/Sunflower Seed"},
+            {"Mandya", "Srirangapattana APMC", "Seemebadnekai"},
+            {"Gadag", "Laxmeshwar APMC", "Mousambi(Sweet Lime)"},
+            {"Koppal", "Kustagi APMC", "Karbuja(Musk Melon)"},
+            {"Dakshina Kannada", "Sulya APMC", "Snakeguard"},
+            {"Mysuru", "Periyapatna APMC", "Bengal Gram Dal(Chana Dal)"},
+            {"Haveri", "Haveri APMC", "Chilly Capsicum"},
+        };
+        StringBuilder json = new StringBuilder("{\"status\":\"ok\",\"records\":[");
+        for (int i = 0; i < rows.length; i++) {
+            json.append(i == 0 ? "" : ",").append("""
+                    {"state":"Karnataka","district":"%s","market":"%s","commodity":"%s","variety":"Other",
+                     "grade":"FAQ","arrival_date":"%s","min_price":"1000","max_price":"2000","modal_price":"1500"}
+                    """.formatted(rows[i][0], rows[i][1], rows[i][2], day(0)));
+        }
+        BODY.set(json.append("]}").toString());
+        String token = admin();
+        mvc.perform(post("/api/admin/price-feed/run").header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rowsMatched").value(11))
+                .andExpect(jsonPath("$.rowsImported").value(11))
+                .andExpect(jsonPath("$.rowsIgnored").value(1))      // the chana dal (processed)
+                .andExpect(jsonPath("$.rowsUnmatched").value(1));   // Chilly Capsicum: left for the admin
+        assertThat(pairs()).contains(
+                "BTW-APMC/BLACKPEPPER", "KRP-APMC/TUR", "HPH-APMC/BAJRA", "HBH-APMC/SAPOTA",
+                "SMP-APMC/ELEPHANTYAM", "SNP-APMC/COWPEAVEG", "KDC-APMC/SUNFLOWER", "SRP-APMC/CHAYOTE",
+                "LXM-APMC/MOSAMBI", "KST-APMC/MUSKMELON", "SLY-APMC/SNAKEGOURD");
+        mvc.perform(get("/api/admin/price-feed").header("Authorization", token))
+                .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Chilly Capsicum')].kind").value("CROP"))
+                .andExpect(jsonPath("$.unmatched[?(@.externalName == 'Haveri APMC')]").isEmpty());
+    }
+
+    private java.util.List<String> pairs() {
+        return jdbc.queryForList("""
+                SELECT CONCAT(m.code, '/', c.code) FROM daily_prices p
+                JOIN crops c ON c.id = p.crop_id JOIN markets m ON m.id = p.market_id
+                """, String.class);
     }
 }

@@ -90,11 +90,11 @@ class PriceIntegrationTest {
         String farmer = farmerToken("9811100001");
         mvc.perform(get("/api/crops").header("Authorization", "Bearer " + farmer))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(32))   // 19 from V3 + 13 vegetables from V8
+                .andExpect(jsonPath("$.length()").value(75))   // 19 from V3 + 13 from V8 + 43 from V9
                 .andExpect(jsonPath("$[?(@.code=='TOMATO')].nameKn").value("ಟೊಮೆಟೊ"));
         mvc.perform(get("/api/markets").param("districtId", "20").header("Authorization", "Bearer " + farmer))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))    // Kolar (V3) and Bangarpet (V8)
+                .andExpect(jsonPath("$.length()").value(5))    // Kolar (V3), Bangarpet (V8), Mulbagal, Malur, Srinivaspur (V9)
                 .andExpect(jsonPath("$[?(@.code=='KLR-APMC')].districtNameEn").value("Kolar"))
                 .andExpect(jsonPath("$[?(@.code=='BNP-APMC')].districtNameEn").value("Kolar"));
         mvc.perform(get("/api/crops")).andExpect(status().isUnauthorized());
@@ -147,6 +147,22 @@ class PriceIntegrationTest {
                 .andExpect(jsonPath("$.points.length()").value(2))
                 .andExpect(jsonPath("$.points[0].modalPrice").value(1100))
                 .andExpect(jsonPath("$.points[1].modalPrice").value(1200));
+
+        // price map: every market with a location, latest price or null, approximate locations marked
+        mvc.perform(get("/api/prices/map").param("cropId", String.valueOf(cropId("TOMATO")))
+                        .header("Authorization", "Bearer " + farmer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.markets.length()").value(68))    // 20 (V3) + 11 (V8) + 37 (V9)
+                .andExpect(jsonPath("$.marketsWithoutLocation").value(0))
+                .andExpect(jsonPath("$.markets[?(@.marketCode=='KLR-APMC')].price.modalPrice").value(1200.0))
+                .andExpect(jsonPath("$.markets[?(@.marketCode=='KLR-APMC')].price.demo").value(true))
+                .andExpect(jsonPath("$.markets[?(@.marketCode=='MYS-APMC')].price.stale").value(true))
+                .andExpect(jsonPath("$.markets[?(@.marketCode=='YLP-APMC')].price").value(org.hamcrest.Matchers.contains((Object) null)))
+                .andExpect(jsonPath("$.markets[?(@.marketCode=='YLP-APMC')].locationApproximate").value(true))
+                .andExpect(jsonPath("$.markets[?(@.marketCode=='YLP-APMC')].latitude").value(14.962));
+        mvc.perform(get("/api/prices/map").param("cropId", "999999").header("Authorization", "Bearer " + farmer))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/prices/map").param("cropId", "1")).andExpect(status().isUnauthorized());
     }
 
     @Test

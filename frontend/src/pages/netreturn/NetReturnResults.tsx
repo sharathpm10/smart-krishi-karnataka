@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EstimateRequest, EstimateResponse, MarketResult } from '../../lib/api'
 import { formatDate, formatRupees } from '../../lib/format'
 import { Alert, Card } from '../../components/ui'
 import { DemoBadge } from '../prices/PricesPage'
+import { MarketMap, SHADES, bandOf, bands, type MapPoint } from '../../components/MarketMap'
 
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${formatRupees(Math.abs(n))}`
 
@@ -60,6 +61,7 @@ export function NetReturnResults({ result }: { result: EstimateResponse }) {
               {nearest && nearest.marketId === best.marketId && <p className="mt-1 text-stone-700">{t('netReturn.bestIsNearest')}</p>}
             </Card>
           )}
+          <NetReturnMap result={r} />
           <ol className="space-y-3">
             {r.results.map((m, i) => (
               <ResultCard key={m.marketId} m={m} rank={i + 1} isNearest={m.marketId === r.nearestMarketId} a={r.assumptions} />
@@ -162,3 +164,44 @@ function ResultCard({ m, rank, isNearest, a }: { m: MarketResult; rank: number; 
     </li>
   )
 }
+
+/** The ranked markets on a map: the farm, each market coloured by estimated net return, the best one starred. */
+function NetReturnMap({ result: r }: { result: EstimateResponse }) {
+  const { t, i18n } = useTranslation()
+  const kn = i18n.language === 'kn'
+  const best = r.results[0]
+  const cuts = useMemo(() => bands(r.results.map((m) => m.netReturn)), [r])
+  const points = useMemo<MapPoint[]>(
+    () =>
+      r.results.map((m, i) => ({
+        id: m.marketId,
+        lat: m.latitude,
+        lng: m.longitude,
+        color: SHADES[bandOf(m.netReturn, cuts)],
+        radius: i === 0 ? 12 : 9,
+        dashed: m.demo,
+        highlight: i === 0 ? `★ ${kn ? m.marketNameKn : m.marketNameEn}` : undefined,
+        lines: [
+          `${i + 1}. ${kn ? m.marketNameKn : m.marketNameEn}`,
+          `${t('netReturn.estimatedNet')}: ${formatRupees(m.netReturn)}`,
+          `${t('prices.modal')}: ${formatRupees(m.modalPrice)}/${t('netReturn.quintal')} · ${m.distanceKm} km`,
+          ...(m.demo ? [t('priceMap.demoLine')] : []),
+          ...(m.locationApproximate ? [t('priceMap.approxLine')] : []),
+        ],
+      })),
+    [r, cuts, kn, t],
+  )
+  const origin = useMemo(
+    () => ({ lat: r.assumptions.originLat, lng: r.assumptions.originLng, label: t('priceMap.yourPlace') }),
+    [r, t],
+  )
+  if (!best) return null
+  return (
+    <Card className="space-y-3">
+      <h3 className="font-semibold">{t('priceMap.netMapTitle')}</h3>
+      <MarketMap points={points} origin={origin} lineTo={best.marketId} ariaLabel={t('priceMap.netMapTitle')} className="sm:h-[460px]" />
+      <p className="text-sm text-stone-600">{t('priceMap.netMapNote')}</p>
+    </Card>
+  )
+}
+

@@ -236,6 +236,31 @@ export interface PriceRow {
   addedAt: string
 }
 
+/** Price map: every market with a location, and its latest price for one crop (null = none yet). */
+export interface MapMarket {
+  marketId: number
+  marketCode: string
+  marketNameEn: string
+  marketNameKn: string
+  districtNameEn: string
+  districtNameKn: string
+  latitude: number
+  longitude: number
+  locationApproximate: boolean
+  price: PriceRow | null
+}
+
+export interface PriceMap {
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  unit: string
+  today: string
+  staleAfterDays: number
+  marketsWithoutLocation: number
+  markets: MapMarket[]
+}
+
 export interface LatestPrices {
   cropId: number
   cropNameEn: string
@@ -397,6 +422,8 @@ export interface MarketResult {
   districtNameEn: string
   districtNameKn: string
   locationApproximate: boolean
+  latitude: number
+  longitude: number
   distanceKm: number
   priceDate: string
   priceDaysOld: number
@@ -886,6 +913,8 @@ export const api = {
   priceSources: (signal?: AbortSignal) => apiRequest<PriceSource[]>('GET', '/api/prices/sources', undefined, signal),
   latestPrices: (cropId: number, districtId?: number, signal?: AbortSignal) =>
     apiRequest<LatestPrices>('GET', `/api/prices/latest?cropId=${cropId}${districtId ? `&districtId=${districtId}` : ''}`, undefined, signal),
+  priceMap: (cropId: number, signal?: AbortSignal) =>
+    apiRequest<PriceMap>('GET', `/api/prices/map?cropId=${cropId}`, undefined, signal),
   priceHistory: (cropId: number, marketId: number, days: number, signal?: AbortSignal) =>
     apiRequest<PriceHistory>('GET', `/api/prices/history?cropId=${cropId}&marketId=${marketId}&days=${days}`, undefined, signal),
   adminImportPrices: (file: File, sourceCode: string, sourceReference: string) => {
