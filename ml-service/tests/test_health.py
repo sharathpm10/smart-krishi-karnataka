@@ -10,4 +10,4 @@ def test_health_is_up():
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "UP"
-    assert body["models_loaded"] == []
+    assert body["version"] == "0.6.0"

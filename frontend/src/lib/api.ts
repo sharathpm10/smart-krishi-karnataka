@@ -551,6 +551,121 @@ export interface TransportJob {
   directionsUrl: string | null
 }
 
+// ---------- Phase 6: forecasts, price checks, matching, assistant ----------
+
+export type ForecastModel = 'NAIVE' | 'MOVING_AVERAGE' | 'LINEAR_TREND'
+
+export interface ForecastDay {
+  date: string
+  price: number
+  low: number
+  high: number
+}
+
+export interface BacktestScore {
+  model: ForecastModel
+  mae: number
+  mape: number
+  tested: number
+}
+
+/** ok=false with reason NOT_ENOUGH_DATA when the market has too little history. */
+export interface Forecast {
+  cropId: number
+  cropNameEn: string
+  cropNameKn: string
+  marketId: number
+  marketNameEn: string
+  marketNameKn: string
+  today: string
+  horizon: number
+  demoDaysUsed: number
+  realDaysUsed: number
+  sources: string[]
+  history: { date: string; price: number }[]
+  ok: boolean
+  reason?: 'NOT_ENOUGH_DATA'
+  minPoints?: number
+  pointsUsed?: number
+  model?: ForecastModel
+  lastObserved?: { date: string; price: number }
+  daysSinceLastObservation?: number
+  backtest?: BacktestScore[]
+  forecast?: ForecastDay[]
+}
+
+export type AnomalyReason = 'FAR_FROM_MARKET_HISTORY' | 'BIG_JUMP_FROM_PREVIOUS' | 'FAR_FROM_OTHER_MARKETS'
+
+export interface FlaggedPrice {
+  priceId: number
+  priceDate: string
+  cropNameEn: string
+  cropNameKn: string
+  marketNameEn: string
+  marketNameKn: string
+  variety: string
+  modalPrice: number
+  sourceCode: string
+  demo: boolean
+  reasons: AnomalyReason[]
+  zHistory: number | null
+  zPeers: number | null
+  jumpPercent: number | null
+}
+
+export interface AnomalyReport {
+  days: number
+  checked: number
+  notChecked: number
+  zLimit: number
+  jumpLimitPercent: number
+  flagged: FlaggedPrice[]
+}
+
+export interface MatchReason {
+  code: 'CROP_YOU_BUY' | 'NEW_CROP_FOR_YOU' | 'NO_HISTORY' | 'DISTANCE' | 'OPEN_TO_OFFERS' | 'BELOW_MARKET' | 'ABOVE_MARKET' | 'NO_MARKET_PRICE' | 'ENOUGH_QUANTITY' | 'LESS_THAN_USUAL'
+  points: number | null
+  values: Record<string, number | boolean>
+}
+
+export interface Match {
+  listingId: number
+  cropNameEn: string
+  cropNameKn: string
+  variety: string | null
+  qualityGrade: QualityGrade
+  remainingQuintal: number
+  askingPrice: number | null
+  village: string
+  districtNameEn: string
+  districtNameKn: string
+  farmerName: string
+  score: number
+  reasons: MatchReason[]
+}
+
+export interface MatchResponse {
+  hasHistory: boolean
+  locationKnown: boolean
+  matches: Match[]
+}
+
+export type AssistantIntent = 'PRICE' | 'FORECAST' | 'WHERE_TO_SELL' | 'MY_ORDERS' | 'MY_OFFERS' | 'HELP'
+
+export interface AssistantAnswer {
+  intent: AssistantIntent
+  crop?: { id: number; nameEn: string; nameKn: string }
+  district?: { id: number; nameEn: string; nameKn: string }
+  needCrop?: boolean
+  noData?: boolean
+  mlDown?: boolean
+  prices?: PriceRow[]
+  forecast?: Forecast
+  orders?: { status: string; n: number }[]
+  waitingForYou?: number | null
+  role?: Role
+}
+
 export const api = {
   health: (signal?: AbortSignal) => apiRequest<HealthResponse>('GET', '/api/health', undefined, signal),
   districts: (signal?: AbortSignal) => apiRequest<District[]>('GET', '/api/districts', undefined, signal),
@@ -617,6 +732,12 @@ export const api = {
   myTransportJobs: (signal?: AbortSignal) => apiRequest<TransportJob[]>('GET', '/api/transport/jobs', undefined, signal),
   jobPickedUp: (id: number) => apiRequest<TransportJob>('POST', `/api/transport/jobs/${id}/picked-up`),
   jobDelivered: (id: number) => apiRequest<TransportJob>('POST', `/api/transport/jobs/${id}/delivered`),
+  // Phase 6
+  forecast: (cropId: number, marketId: number, horizon: number, signal?: AbortSignal) =>
+    apiRequest<Forecast>('GET', `/api/forecast?cropId=${cropId}&marketId=${marketId}&horizon=${horizon}`, undefined, signal),
+  adminAnomalies: (days: number, signal?: AbortSignal) => apiRequest<AnomalyReport>('GET', `/api/admin/anomalies?days=${days}`, undefined, signal),
+  buyerMatches: (signal?: AbortSignal) => apiRequest<MatchResponse>('GET', '/api/buyer/matches', undefined, signal),
+  assistantChat: (message: string) => apiRequest<AssistantAnswer>('POST', '/api/assistant/chat', { message }),
 }
 
 /** Where each role lands after logging in. */

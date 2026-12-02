@@ -70,7 +70,7 @@ public class HealthService {
             return ComponentStatus.up(body.get("service") + " v" + body.get("version"));
         } catch (Exception e) {
             // The ML service is optional: the core platform must work without it.
-            return ComponentStatus.down("ML service not reachable at " + props.mlServiceUrl() + " (optional in Phase 1)");
+            return ComponentStatus.down("ML service not reachable at " + props.mlServiceUrl() + " (needed only for forecasts and price checks)");
         }
     }
 }

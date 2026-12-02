@@ -3,13 +3,16 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 5.** Registration and login (JWT, BCrypt), four roles, admin verification,
+> **Status: Phase 6.** Registration and login (JWT, BCrypt), four roles, admin verification,
 > audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
 > prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
 > and an explainable net-return calculator that compares markets after transport, loading,
 > fees and commission, with OSRM road distances or a clearly labelled estimate (Phase 4);
 > crop listings, turn-based offers between farmers and verified buyers, orders that never
-> oversell, and transport requests with a fixed, transparent fare for verified transporters (Phase 5).
+> oversell, and transport requests with a fixed, transparent fare for verified transporters (Phase 5);
+> short-term price forecasts chosen by backtesting, robust price checks for unusual values,
+> rule-based buyer suggestions, a rule-based Kannada/English assistant and an on-device photo
+> quality check (Phase 6).
 
 ## Components
 | Folder | Technology | Port | Start command (Windows) |
@@ -23,7 +26,8 @@ Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (
 , `docs/guides/03-phase2-auth-roles.md` (Phase 2)
 `docs/guides/04-phase3-market-prices.md` (Phase 3)
 `docs/guides/05-phase4-net-return.md` (Phase 4)
-and **`docs/guides/06-phase5-listings-orders-transport.md`** (Phase 5).
+`docs/guides/06-phase5-listings-orders-transport.md` (Phase 5)
+and **`docs/guides/07-phase6-forecast-insights.md`** (Phase 6).
 
 ## API so far
 | Method | URL | What it returns |
@@ -63,6 +67,11 @@ and **`docs/guides/06-phase5-listings-orders-transport.md`** (Phase 5).
 | POST | `/api/transport/requests/{id}/accept` | Take a trip with one of my vehicles (only one transporter wins) |
 | GET | `/api/transport/jobs` | My trips with contacts and a map link (TRANSPORTER) |
 | POST | `/api/transport/jobs/{id}/picked-up`, `/delivered` | Trip status (TRANSPORTER) |
+| GET | `/api/forecast?cropId=&marketId=&horizon=7` | 1–14 day price forecast with likely range and backtest errors (needs the ML service) |
+| GET | `/api/admin/anomalies?days=7` | Recent prices that look unusual, with reasons and scores (ADMIN, needs the ML service) |
+| GET | `/api/buyer/matches` | Open listings ranked for this buyer, every point explained (BUYER) |
+| POST | `/api/assistant/chat` | Rule-based answers about prices, forecasts, offers and orders (any logged-in user) |
+| POST | `ml-service: /forecast`, `/anomalies` | Called only by the backend |
 
 ## Tests
 - Backend: `cd backend` → `.\mvnw.cmd test` (uses an in-memory database, MySQL not needed)

@@ -6,6 +6,7 @@ import { useApi } from '../../lib/useApi'
 import { formatDate, formatQuantity, formatRupees } from '../../lib/format'
 import { Alert, Button, Card, Field, Select, useErrorMessage } from '../../components/ui'
 import { LoadingOrError } from '../dashboards/DashboardParts'
+import { MatchesSection } from '../insights/MatchesSection'
 import { Empty, NoticeBox, OfferCard, Section, TermsForm, smallButton, useCropName, type Notice } from './TradeParts'
 
 /** Buyer: browse open crop listings, make offers, follow negotiations. */
@@ -69,6 +70,18 @@ export function MarketplacePage() {
         </Section>
       )}
 
+      {!pending && (
+        <MatchesSection
+          key={listings.state.kind === 'success' ? listings.state.data.length : 0}
+          onPick={(id) => {
+            setCropId('')
+            setDistrictId('')
+            setOffering(id)
+            setTimeout(() => document.getElementById(`listing-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)
+          }}
+        />
+      )}
+
       <Section title={t('market.listingsTitle')}>
         <Card>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -93,7 +106,7 @@ export function MarketplacePage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {listings.state.data.map((l) => (
-              <article key={l.id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+              <article key={l.id} id={`listing-${l.id}`} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
                 <p className="text-lg font-semibold">
                   {name(l.cropNameEn, l.cropNameKn)}{l.variety ? ` · ${l.variety}` : ''}
                 </p>

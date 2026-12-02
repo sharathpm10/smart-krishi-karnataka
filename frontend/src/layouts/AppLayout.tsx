@@ -31,7 +31,9 @@ export function AppLayout() {
                 {user.role === 'BUYER' && <NavLink to="/buyer/market" className={linkClass}>{t('nav.market')}</NavLink>}
                 {(user.role === 'FARMER' || user.role === 'BUYER') && <NavLink to="/orders" className={linkClass}>{t('nav.orders')}</NavLink>}
                 {user.role === 'TRANSPORTER' && <NavLink to="/transport/trips" className={linkClass}>{t('nav.trips')}</NavLink>}
+                <NavLink to="/assistant" className={linkClass}>{t('nav.assistant')}</NavLink>
                 {user.role === 'ADMIN' && <NavLink to="/admin/prices" className={linkClass}>{t('nav.priceData')}</NavLink>}
+                {user.role === 'ADMIN' && <NavLink to="/admin/price-checks" className={linkClass}>{t('nav.priceChecks')}</NavLink>}
                 <span className="hidden px-2 text-sm text-green-100 sm:inline">
                   {user.fullName} · {t(`roles.${user.role}`)}
                 </span>

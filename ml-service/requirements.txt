@@ -1,5 +1,6 @@
-# Phase 1: only the web framework. ML libraries (pandas, scikit-learn) are added in Phase 6.
+# Web framework + numerical library. Kept small on purpose so it installs quickly on Windows.
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
+numpy>=2.0,<3.0
 pytest>=8.0
 httpx>=0.27

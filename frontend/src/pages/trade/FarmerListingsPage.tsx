@@ -151,6 +151,9 @@ export function FarmerListingsPage() {
         <p className="mb-4 text-sm text-stone-600">
           {t('listings.pickupHint')} <Link to="/net-return" className="font-semibold text-green-800 underline">{t('nav.netReturn')}</Link>
         </p>
+        <p className="mb-4 text-sm text-stone-600">
+          {t('listings.photoHint')} <Link to="/photo-check" className="font-semibold text-green-800 underline">{t('dashboard.farmer.photo')}</Link>
+        </p>
         <form onSubmit={submit} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field id="cropId" label={t('prices.crop')}>

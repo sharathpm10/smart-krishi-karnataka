@@ -45,6 +45,7 @@ export function AdminDashboard() {
       <h1 className="text-2xl font-semibold sm:text-3xl">{t('dashboard.admin.title')}</h1>
 
       <FeatureLinkCard icon="📤" title={t('dashboard.admin.priceData')} text={t('dashboard.admin.priceDataText')} to="/admin/prices" cta={t('nav.priceData')} />
+      <FeatureLinkCard icon="🔎" title={t('dashboard.admin.priceChecks')} text={t('dashboard.admin.priceChecksText')} to="/admin/price-checks" cta={t('nav.priceChecks')} />
 
       {summary.state.kind === 'success' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -6,6 +6,7 @@ import { formatDate, formatNumber, formatRupees } from '../../lib/format'
 import { Alert, Button, Card, Field, Select, useErrorMessage } from '../../components/ui'
 import { LoadingOrError } from '../dashboards/DashboardParts'
 import { PriceHistoryPanel } from './PriceHistoryPanel'
+import { ForecastPanel } from '../insights/ForecastPanel'
 
 export function DemoBadge() {
   const { t } = useTranslation()
@@ -221,7 +222,10 @@ export function PricesPage() {
       )}
 
       {selected && cropId !== null && (
-        <PriceHistoryPanel cropId={cropId} marketId={selected.marketId} onClose={() => setSelected(null)} />
+        <>
+          <PriceHistoryPanel cropId={cropId} marketId={selected.marketId} onClose={() => setSelected(null)} />
+          <ForecastPanel key={`${cropId}-${selected.marketId}`} cropId={cropId} marketId={selected.marketId} />
+        </>
       )}
     </div>
   )

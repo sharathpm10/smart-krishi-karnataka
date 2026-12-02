@@ -17,7 +17,9 @@
     "listings": "My listings",
     "market": "Marketplace",
     "orders": "Orders",
-    "trips": "Trips"
+    "trips": "Trips",
+    "priceChecks": "Price checks",
+    "assistant": "Assistant"
   },
   "common": {
     "loading": "Loading…",
@@ -56,7 +58,7 @@
     "heroText": "Compare APMC markets by estimated net return after transport and other expenses, not just by price.",
     "getStarted": "Create a free account",
     "haveAccount": "I already have an account",
-    "starterNote": "Phase 5: farmers list crops, verified buyers make offers and negotiate, deals become orders, and transporters take trips at a transparent fare. No payments happen in the app.",
+    "starterNote": "Phase 6: short-term price forecasts with their measured accuracy, checks for unusual prices, listing suggestions for buyers, a photo check and a simple assistant. All are estimates from the app's own data; nothing is promised.",
     "howItWorks": "How it will work",
     "step1": "Tell us your crop, quantity and village",
     "step2": "We compare nearby markets: price, distance, transport cost",
@@ -134,7 +136,9 @@
       "listings": "My crop listings",
       "listingsText": "List your crop and quantity; verified buyers make offers and you negotiate.",
       "alerts": "Price alerts",
-      "alertsText": "Get notified when a verified price reaches your target."
+      "alertsText": "Get notified when a verified price reaches your target.",
+      "photo": "Photo check",
+      "photoText": "Check that your crop photo is sharp and well lit before you share it."
     },
     "buyer": {
       "listings": "Farmer listings",
@@ -178,13 +182,18 @@
       "auditTime": "Time",
       "auditDetails": "Details",
       "priceData": "Market price data",
-      "priceDataText": "Upload daily APMC prices from a CSV file, and undo a wrong upload."
+      "priceDataText": "Upload daily APMC prices from a CSV file, and undo a wrong upload.",
+      "priceChecks": "Price checks",
+      "priceChecksText": "Find uploaded prices that look unusual, so mistakes can be fixed."
     },
     "openPrices": "Open market prices",
     "availableNow": "Available now",
     "openCalculator": "Open the calculator",
     "orders": "My orders",
-    "ordersText": "Confirmed deals, the other side's phone number, transport and delivery."
+    "ordersText": "Confirmed deals, the other side's phone number, transport and delivery.",
+    "openPhoto": "Check a photo",
+    "assistant": "Assistant",
+    "assistantText": "Ask about prices, forecasts, your offers and orders, in Kannada or English."
   },
   "errors": {
     "REQUIRED": "This field is required.",
@@ -257,7 +266,8 @@
     "PICKUP_INCOMPLETE": "Give both latitude and longitude, or neither.",
     "DROP_REQUIRED": "Choose where the crop should be delivered.",
     "NO_ROUTE": "No road route was found to that place.",
-    "INVALID_VEHICLE_TYPE": "Choose a vehicle type from the list."
+    "INVALID_VEHICLE_TYPE": "Choose a vehicle type from the list.",
+    "ML_UNAVAILABLE": "The forecasting service is not running. Start the ML service (see the Phase 6 guide)."
   },
   "notFound": {
     "title": "Page not found",
@@ -317,7 +327,7 @@
     "uploading": "Uploading…",
     "template": "Download empty template",
     "demoFile": "Download DEMO sample file",
-    "demoFileHint": "The DEMO sample has made-up prices for the last 14 days. Upload it with the DEMO source only.",
+    "demoFileHint": "The DEMO sample has made-up prices for the last 60 days. Upload it with the DEMO source only.",
     "chooseFile": "Choose a .csv file first.",
     "resultOk": "Saved {{imported}} prices. {{duplicate}} lines were already stored and were skipped.",
     "resultErrors": "Nothing was saved. Fix these problems and upload the file again:",
@@ -508,7 +518,8 @@
     "openToOffers": "Open to offers",
     "openOffers": "Open offers",
     "withdraw": "Withdraw listing",
-    "pastOffers": "Past offers"
+    "pastOffers": "Past offers",
+    "photoHint": "Sharing crop photos with buyers by phone? Check them first:"
   },
   "market": {
     "title": "Marketplace",
@@ -582,5 +593,126 @@
     "pickedUpNotice": "Marked as picked up.",
     "markDelivered": "Mark delivered",
     "deliveredNotice": "Marked as delivered."
+  },
+  "forecast": {
+    "title": "Price forecast",
+    "horizon": "Days ahead",
+    "days": "{{n}} days",
+    "notEnough": "Not enough price history to forecast: {{have}} days found, at least {{need}} needed.",
+    "demoWarning": "{{demo}} of {{total}} days used are DEMO data, so this forecast is only a demonstration.",
+    "oldData": "The latest price is {{n}} days old, so the forecast starts from old information.",
+    "headline": "Expected modal price on {{date}}:",
+    "range": "likely {{low}} to {{high}}",
+    "date": "Date",
+    "expected": "Expected",
+    "likelyRange": "Likely range",
+    "howTitle": "How was this calculated?",
+    "howText": "We tried three simple methods on {{n}} days of this market's own prices, each time hiding the later days and checking the guess against what really happened. The most accurate was: {{model}}. The likely range comes from the errors in that check (80% of them fell inside it).",
+    "model": "Method",
+    "mae": "Average error",
+    "mape": "Error %",
+    "tested": "Checks",
+    "models": {
+      "NAIVE": "Same as the last price",
+      "MOVING_AVERAGE": "Average of the last 7 prices",
+      "LINEAR_TREND": "Trend of the last 30 days"
+    },
+    "accuracy": "On past data this method was off by {{mae}} on average ({{mape}}%).",
+    "sources": "Price sources used: {{sources}}.",
+    "disclaimer": "A forecast is an estimate from past prices, not a promise. Weather, arrivals and demand can change prices quickly.",
+    "chartLabel": "Observed prices and forecast",
+    "legendObserved": "Observed",
+    "legendForecast": "Forecast",
+    "legendRange": "Likely range"
+  },
+  "checks": {
+    "title": "Price checks",
+    "intro": "Recent prices that look unusual compared with the same market's history or with other markets on the same day.",
+    "lastDays_one": "Today",
+    "lastDays_other": "Last {{count}} days",
+    "summary": "{{checked}} prices checked, {{flagged}} look unusual. {{notChecked}} could not be checked (too little history and too few other markets).",
+    "source": "Source",
+    "why": "Why it was flagged",
+    "reasons": {
+      "FAR_FROM_MARKET_HISTORY": "Far from this market's recent prices (score {{z}})",
+      "BIG_JUMP_FROM_PREVIOUS": "Changed {{jump}}% from the previous day",
+      "FAR_FROM_OTHER_MARKETS": "Far from other markets today (score {{z}})"
+    },
+    "howTitle": "How the check works",
+    "howText": "For each price we compute a robust 'modified z-score' (Iglewicz and Hoaglin) using the median and the median absolute deviation, which one wrong value cannot pull around. A score above {{z}} (or below -{{z}}), or a change of more than {{jump}}% from the previous day, is flagged.",
+    "whatToDo": "A flag means 'please check', not 'wrong'. If a row was a typing mistake, undo that upload on the Price uploads page and upload a corrected file."
+  },
+  "matches": {
+    "title": "Suggested for you",
+    "scoreHelp": "Rule-based match score out of 100",
+    "intro": "Ranked by simple rules: crops you have bought before, distance, price and quantity. Every point is explained.",
+    "introNoHistory": "You have not bought anything yet, so suggestions use only distance, price and quantity.",
+    "reasons": {
+      "CROP_YOU_BUY": "{{percent}}% of your past deals were this crop",
+      "NEW_CROP_FOR_YOU": "You have not bought this crop before",
+      "NO_HISTORY": "No buying history yet",
+      "DISTANCE": "About {{km}} km from your district centre",
+      "OPEN_TO_OFFERS": "Farmer is open to offers",
+      "BELOW_MARKET": "Asking price {{percent}}% below the {{days}}-day market average {{marketPrice}}{{demo}}",
+      "ABOVE_MARKET": "Asking price {{percent}}% above the {{days}}-day market average {{marketPrice}}{{demo}}",
+      "NO_MARKET_PRICE": "No recent market price to compare",
+      "ENOUGH_QUANTITY": "Enough quantity for your usual {{usual}} q",
+      "LESS_THAN_USUAL": "Less than your usual {{usual}} q"
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "intro": "Ask short questions about prices, forecasts, your offers and orders. Answers come only from this app's data.",
+    "empty": "Try one of the questions below, or type your own.",
+    "placeholder": "For example: tomato price in Kolar",
+    "send": "Ask",
+    "limits": "This assistant follows simple rules (it looks for words like price, forecast, order, offer and a crop name). It is not an AI chatbot and cannot give farming advice.",
+    "examples": {
+      "ex1": "What is the tomato price today?",
+      "ex2": "Onion price in Kolar",
+      "ex3": "Will the ragi price go up next week?",
+      "ex4": "Where should I sell my crop?",
+      "ex5": "Any offers for me?"
+    },
+    "needCrop": "Which crop? For example: \"tomato price\" or \"ರಾಗಿ ಬೆಲೆ\".",
+    "noPrices": "I have no recent prices for {{crop}}{{where}}.",
+    "pricesIntro": "Latest {{crop}} prices{{where}}, highest first:",
+    "openPrices": "See all prices",
+    "mlDown": "The forecasting service is not running right now, so I cannot forecast.",
+    "forecast": "{{crop}} at {{market}}: expected around {{price}} per quintal by {{date}} (likely {{low}} to {{high}}).",
+    "forecastError": "On past data this method was off by {{mape}}% on average.",
+    "whereToSell": "That depends on your quantity, location and costs. The net-return calculator compares markets after transport and fees:",
+    "orders": "Your orders: {{confirmed}} confirmed, {{delivered}} delivered, {{cancelled}} cancelled.",
+    "offers_one": "{{count}} offer is waiting for your answer.",
+    "offers_other": "{{count}} offers are waiting for your answer.",
+    "notForRole": "That is only for farmers and buyers.",
+    "help": "I can answer: crop prices (\"tomato price in Kolar\"), forecasts (\"ragi price next week\"), where to sell, your orders and your offers."
+  },
+  "photo": {
+    "title": "Photo check",
+    "intro": "Check that a crop photo is sharp, well lit and big enough before you send it to buyers.",
+    "honest": "This only checks photo quality. It does not detect crop diseases or grade quality: that would need a model trained on labelled crop photos, which this project does not have. For crop health, contact your Raitha Samparka Kendra or KVK.",
+    "choose": "Choose or take a photo",
+    "private": "The photo stays on your phone or computer. It is not uploaded.",
+    "notImage": "This file is not a picture. Choose a JPG or PNG photo.",
+    "preview": "Your photo",
+    "good": "Good photo: sharp, well lit and big enough.",
+    "needsWork_one": "{{count}} thing to improve",
+    "needsWork_other": "{{count}} things to improve",
+    "size": "Size (pixels)",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "sharpness": "Sharpness",
+    "clipped": "Too dark or too bright areas",
+    "tips": {
+      "SMALL": "The photo is small. Use the phone's normal camera, not a screenshot or a WhatsApp-compressed copy.",
+      "DARK": "Too dark. Take it in daylight, facing away from the sun.",
+      "BRIGHT": "Too bright. Avoid direct midday sun; try shade.",
+      "FLAT": "Very little contrast. Put the produce on a plain sheet or crate so it stands out.",
+      "BLURRY": "Looks blurry. Hold the phone steady, tap the screen to focus, and keep about 30–50 cm away.",
+      "CLIPPED": "Parts are pure black or white. Move so the light falls evenly on the produce."
+    },
+    "howTitle": "How is this measured?",
+    "howText": "The photo is scaled to 400 pixels wide and turned to grey. Brightness is the average grey level (good: {{dark}}–{{bright}}). Contrast is the spread of grey levels (good: at least {{contrast}}). Sharpness is the variance of the Laplacian, which is high when edges are crisp (good: at least {{blur}}). Clipping is the share of nearly black or white pixels (good: at most {{clipped}}%). The long side should be at least {{minSide}} pixels. These limits are common rules of thumb."
   }
 }
