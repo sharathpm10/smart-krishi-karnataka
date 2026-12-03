@@ -4,6 +4,8 @@
  * - Turns backend errors into ApiError with a translatable "code".
  * In development VITE_API_BASE_URL is empty and the Vite proxy forwards /api to Spring Boot.
  */
+import { FRESH_DATA_EVENT, SAVED_COPY_EVENT } from './pwa'
+
 const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? ''
 const TOKEN_KEY = 'smartkrishi.token'
 
@@ -14,6 +16,22 @@ export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
   set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
   clear: () => localStorage.removeItem(TOKEN_KEY),
+}
+
+// The logged-in user's own details, kept on this device so the app can open while offline.
+const USER_KEY = 'smartkrishi.user'
+export const userStore = {
+  get: (): User | null => {
+    const raw = localStorage.getItem(USER_KEY)
+    if (!raw) return null
+    try {
+      return JSON.parse(raw) as User
+    } catch {
+      return null
+    }
+  },
+  set: (user: User) => localStorage.setItem(USER_KEY, JSON.stringify(user)),
+  clear: () => localStorage.removeItem(USER_KEY),
 }
 
 /** Fired when the backend says the token is no longer valid; AuthContext listens and logs out. */
@@ -58,6 +76,11 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
     if (e instanceof DOMException && e.name === 'AbortError') throw e
     throw new ApiError(0, 'NETWORK', 'Network error')
   }
+
+  // The service worker marks answers that came from a saved copy (offline or server down).
+  const savedAt = response.headers.get('X-SK-Saved-At')
+  if (savedAt) window.dispatchEvent(new CustomEvent(SAVED_COPY_EVENT, { detail: savedAt }))
+  else if (response.ok && method === 'GET') window.dispatchEvent(new Event(FRESH_DATA_EVENT))
 
   if (response.status === 204) return undefined as T
   const text = await response.text()

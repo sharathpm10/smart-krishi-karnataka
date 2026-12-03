@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { DASHBOARD_PATH } from '../lib/api'
 import { LanguageSwitch } from '../components/LanguageSwitch'
+import { InstallButton, OfflineBanner } from '../components/OfflineBanner'
 import { NotificationBell } from '../pages/alerts/NotificationBell'
 
 /** Header + page content. Used by every page. */
@@ -58,10 +59,12 @@ export function AppLayout() {
                 <NavLink to="/register" className={linkClass}>{t('nav.register')}</NavLink>
               </>
             )}
+            <InstallButton />
             <LanguageSwitch />
           </nav>
         </div>
       </header>
+      <OfflineBanner />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>

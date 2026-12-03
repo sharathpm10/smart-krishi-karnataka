@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, SESSION_EXPIRED_EVENT, tokenStore, type RegisterPayload, type User } from '../lib/api'
+import { api, ApiError, SESSION_EXPIRED_EVENT, tokenStore, userStore, type RegisterPayload, type User } from '../lib/api'
+import { clearSavedData } from '../lib/pwa'
 
 interface AuthState {
   user: User | null
@@ -19,6 +20,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     tokenStore.clear()
+    userStore.clear()
+    clearSavedData()
     setUser(null)
   }, [])
 
@@ -28,10 +31,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController()
     api
       .me(controller.signal)
-      .then(setUser)
+      .then((u) => {
+        userStore.set(u)
+        setUser(u)
+      })
       .catch((e: unknown) => {
         if (e instanceof DOMException && e.name === 'AbortError') return
+        // Offline, or the server is down: stay logged in with the details saved on this device.
+        // The server still checks the token on every request once it is reachable again.
+        const unreachable = e instanceof ApiError && (e.status === 0 || e.status >= 502)
+        const saved = userStore.get()
+        if (unreachable && saved) {
+          setUser(saved)
+          return
+        }
         tokenStore.clear()
+        userStore.clear()
       })
       .finally(() => {
         if (!controller.signal.aborted) setInitializing(false)
@@ -48,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (phone: string, password: string) => {
     const res = await api.login(phone, password)
     tokenStore.set(res.token)
+    userStore.set(res.user)
     setUser(res.user)
     return res.user
   }, [])
@@ -55,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(async (payload: RegisterPayload) => {
     const res = await api.register(payload)
     tokenStore.set(res.token)
+    userStore.set(res.user)
     setUser(res.user)
     return res.user
   }, [])

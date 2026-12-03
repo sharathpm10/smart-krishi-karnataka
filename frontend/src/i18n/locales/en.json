@@ -1020,5 +1020,17 @@
     "unavailable": "Weather is not available right now.",
     "atMarket": "Weather at {{market}}:",
     "coverProduce": "Keep the produce covered on the way."
+  },
+  "pwa": {
+    "offline": "You are offline.",
+    "serverDown": "The server cannot be reached.",
+    "savedCopy": "Showing prices and weather saved on this phone at {{time}}. They may be old.",
+    "nothingSaved": "Pages you opened before while online can still be read.",
+    "install": "Install app",
+    "iosTitle": "Add Smart Krishi to your iPhone",
+    "iosStep1": "Open this page in Safari.",
+    "iosStep2": "Tap the Share button (the square with an arrow pointing up).",
+    "iosStep3": "Choose \"Add to Home Screen\", then tap Add.",
+    "ok": "OK"
   }
 }

@@ -24,7 +24,8 @@
 
 | Layer | Main folders | Notes |
 |---|---|---|
-| Web app | `frontend/src/pages/*`, `lib/api.ts`, `i18n/locales/{en,kn}.json` | 920 translation keys in each language; every number comes from the API |
+| Web app | `frontend/src/pages/*`, `lib/api.ts`, `i18n/locales/{en,kn}.json` | 930 translation keys in each language; every number comes from the API |
+| Install and offline (PWA) | `frontend/public/manifest.webmanifest`, `public/sw.js`, `src/lib/pwa.ts` | Service worker in the built app only: saves the app and public data (prices, weather), network first; never saves logins, orders or other private data |
 | Backend | `backend/src/main/java/com/smartkrishi/*` | One package per feature; JdbcTemplate with parameterised SQL |
 | ML service | `ml-service/app/forecast.py`, `anomaly.py` | Stateless; the backend sends the data, the service returns results |
 | Database | `backend/src/main/resources/db/migration` | Schema only changes through new Flyway files |
@@ -36,6 +37,8 @@
 **Net return.** For each market: gross = quantity × modal price. Costs are transport (trips × distance × rate), loading, market fee %, commission % and other. Net = gross − costs. Distance comes from OSRM when configured, otherwise straight-line × 1.3 and labelled "estimate".
 
 **Deals.** Listing → offer ⇄ counter-offer (turn-based) → accept → order (quantity reserved in the same transaction, so nothing is oversold) → optional transport request with a fixed fare → picked up → delivered. Each step writes an audit row and a notification in the same transaction.
+
+**Weather.** The backend asks Open-Meteo (free, no key) for a 7-day forecast at the district HQ or market coordinates, marks rain (≥ 5 mm or ≥ 70 %) and heavy rain (≥ 20 mm), and caches each place for 60 minutes.
 
 **Insights.** Forecasts and price checks are computed by the ML service from the stored prices. Buyer suggestions (rule-based 0–100 score with reasons) and the assistant (keyword intents, answers only from stored data) run in the backend.
 
