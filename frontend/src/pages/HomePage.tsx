@@ -25,7 +25,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <Alert kind="warning">{t('home.starterNote')}</Alert>
+      <Alert kind="info">{t('home.starterNote')}</Alert>
 
       <Card>
         <h2 className="mb-4 text-lg font-semibold">{t('home.howItWorks')}</h2>

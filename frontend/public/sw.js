@@ -13,7 +13,7 @@
  *   - Pages:     network first; offline, open the saved app (index.html) and React shows the page.
  *   - /assets/*: saved copy first (file names contain a hash, so they never change).
  */
-const VERSION = 'v0.15.0'
+const VERSION = 'v0.16.0'
 const APP_CACHE = `sk-app-${VERSION}`
 const DATA_CACHE = 'sk-data-v1'
 const APP_FILES = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']

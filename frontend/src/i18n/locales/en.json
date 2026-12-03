@@ -62,8 +62,8 @@
     "heroText": "Compare APMC markets by estimated net return after transport and other expenses, not just by price.",
     "getStarted": "Create a free account",
     "haveAccount": "I already have an account",
-    "starterNote": "Phase 7: in-app notifications for every deal step, price alerts you set yourself, analytics from the app's own records, CSV reports and extra security checks. Estimates are labelled; nothing is promised.",
-    "howItWorks": "How it will work",
+    "starterNote": "Daily APMC prices from data.gov.in, a price map, net return after costs, 7-day district weather, buying and selling with transport, alerts, and read aloud in Kannada. Works on phones and offline. Estimates are labelled; nothing is promised.",
+    "howItWorks": "How it works",
     "step1": "Tell us your crop, quantity and village",
     "step2": "We compare nearby markets: price, distance, transport cost",
     "step3": "See the estimated net return for each market, with every assumption shown"
@@ -293,7 +293,8 @@
     "WEATHER_BUSY": "The weather service is busy. Try again in a few minutes.",
     "WEATHER_OFF": "Weather is switched off on this server.",
     "NO_LOCATION": "This district has no location stored, so there is no forecast.",
-    "DISTRICT_NOT_FOUND": "That district was not found."
+    "DISTRICT_NOT_FOUND": "That district was not found.",
+    "OFFLINE_NOT_SAVED": "You are offline, and this page was not saved on this device yet. Open it once while online (with the same crop or district), and it will work offline next time."
   },
   "notFound": {
     "title": "Page not found",

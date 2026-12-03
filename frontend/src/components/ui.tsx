@@ -91,7 +91,9 @@ export function StatusBadge({ status }: { status: UserStatus }) {
 export function useErrorMessage() {
   const { t, i18n } = useTranslation()
   return (error: unknown): string => {
-    const code = error instanceof ApiError ? error.code : 'UNKNOWN'
+    let code = error instanceof ApiError ? error.code : 'UNKNOWN'
+    // Offline and this page's data was never saved on the device (it was not opened online before).
+    if (code === 'NETWORK' && !navigator.onLine) code = 'OFFLINE_NOT_SAVED'
     const key = `errors.${code}`
     return i18n.exists(key) ? t(key) : t('errors.UNKNOWN')
   }
