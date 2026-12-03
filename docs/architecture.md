@@ -24,7 +24,7 @@
 
 | Layer | Main folders | Notes |
 |---|---|---|
-| Web app | `frontend/src/pages/*`, `lib/api.ts`, `i18n/locales/{en,kn}.json` | 853 translation keys in each language; every number comes from the API |
+| Web app | `frontend/src/pages/*`, `lib/api.ts`, `i18n/locales/{en,kn}.json` | 920 translation keys in each language; every number comes from the API |
 | Backend | `backend/src/main/java/com/smartkrishi/*` | One package per feature; JdbcTemplate with parameterised SQL |
 | ML service | `ml-service/app/forecast.py`, `anomaly.py` | Stateless; the backend sends the data, the service returns results |
 | Database | `backend/src/main/resources/db/migration` | Schema only changes through new Flyway files |

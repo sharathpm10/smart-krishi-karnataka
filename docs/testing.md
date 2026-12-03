@@ -16,9 +16,11 @@ All numbers below were produced by running the tests, not estimated.
 | MatchAndMlDownIntegrationTest | 3 | Buyer suggestion scores and reasons; clear message when ML service is down |
 | AlertsAnalyticsReportsIntegrationTest | 4 | Notifications per deal step, alert rules, analytics sums, CSV reports |
 | PriceFeedIntegrationTest | 6 | data.gov.in import against a fake server: filtering, matching, skipped rows, aliases, failures, key never exposed, real feed spellings added in V8 and V9 |
-| PriceFeedNoKeyIntegrationTest | 1 | Without a key the import is off and explains why |
+| PriceFeedNoKeyIntegrationTest | 1 | Without keys the import and the online Kannada voice are off and say why |
+| SpeechIntegrationTest | 3 | Online Kannada voice against a fake Azure server: SSML escaping, key never returned, cache, login, length and hourly limits, refused key |
 | ApiIntegrationTest | 4 | Health endpoint and basic API behaviour |
-| **Backend total** | **62** | **62 passed, 0 failed** in the sandbox (02-12-2026, version 0.11.0; the price map checks are inside PriceIntegrationTest and NetReturnIntegrationTest). Version 0.8 had 60 and was also run in alphabetical, reverse and default order. On the student's Windows laptop every class shown in the pasted output passed; record the final `Tests run:` line there yourself |
+| WeatherIntegrationTest | 3 | District and point forecast against a fake Open-Meteo server: rain and heavy-rain days, cache, Karnataka limits, login, and a clear error (no made-up weather) when the service fails or is busy |
+| **Backend total** | **68** | **68 passed, 0 failed** in the sandbox (03-12-2026, version 0.14.0; the price map checks are inside PriceIntegrationTest and NetReturnIntegrationTest). Version 0.8 had 60 and was also run in alphabetical, reverse and default order. On the student's Windows laptop every class shown in the pasted output passed; record the final `Tests run:` line there yourself |
 | ML service (pytest) | 8 | Forecast model choice and backtest error, modified z-score, health |
 
 Backend tests use an in-memory H2 database in MySQL mode; MySQL is not needed. Run them with `mvnw.cmd test` in `backend`, and `pytest` in `ml-service`.
@@ -31,6 +33,10 @@ Every phase was also run in a real browser (Chrome, Playwright) against MySQL, w
 
 Version 0.11.0 (price map) was also checked in Chrome with Playwright, in English on a laptop screen and in Kannada on a phone screen: 68 markets drawn, popups, "Show on map", the net-return map with the starred best market, and no console errors. The sandbox network blocks OpenStreetMap, so the background map tiles were not visible in that check; they load on a normal internet connection.
 
+Version 0.12.0 (read aloud) was checked in Chrome with a stand-in speech engine that records what would be spoken, because the sandbox has no real voices: English prices and net return, Kannada net return with a Kannada voice, and Kannada without a Kannada voice (the app says so and offers English). No console errors. The real voices were not heard in this check; that has to be tried on a laptop or phone.
+
+Version 0.13.0 (online Kannada voice): on the student's Windows laptop neither Chrome nor Edge had a Kannada voice, so the app showed its "no Kannada voice" message (observed 02-12-2026). The Azure fallback was checked in Chrome against a local fake Azure server: the Kannada summary was sent as SSML with the kn-IN voice, the MP3 came back and was played, and the page said "Kannada voice: Microsoft Azure (online)". A real Azure key was not used in the sandbox.
+
 ## 3. Results observed with real data
 
 On 02-12-2026 the automatic import called the data.gov.in API with the student's key. It received **453 Karnataka rows** and saved **49 prices** for markets and crops in this app. The other rows were from Karnataka APMCs and crops that are not among the app's 20 markets and 19 crops; they are listed for the admin to match or ignore.
@@ -42,3 +48,7 @@ Version 0.10.0 (migration V9) works through the remaining list of 99 unmatched n
 ## 4. Not tested
 
 No load or performance testing, no professional penetration test, no usability study with farmers. The Docker deployment was tested on Linux; the public-server HTTPS setup was not tested.
+
+Later on 02-12-2026, Kannada read aloud **did play on the student's laptop in Microsoft Edge**, using Edge's built-in online Kannada voice, with no Azure key. Edge loads these voices a moment after the page opens, which is probably why the first try showed "no Kannada voice". The app now looks for voices again at the moment the button is pressed. Chrome on the same laptop still has no Kannada voice. Azure for Students sign-up was tried and was not approved automatically, because the college email domain is not on Microsoft's list, so the Azure path is still untested with a real key.
+
+Version 0.14.0 (district weather) was checked in Chrome with Playwright against a local fake Open-Meteo server, because the sandbox network blocks api.open-meteo.com: the weather card on the farmer dashboard, the 7-day page (dry district and rainy district, heavy-rain day in red), the rain line under the best market in net return, read aloud in English and Kannada, and a phone-size Kannada view. No console errors. **The real Open-Meteo service was not called in the sandbox**; the first real call is on the student's laptop.

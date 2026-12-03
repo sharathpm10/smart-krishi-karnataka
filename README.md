@@ -3,7 +3,7 @@
 AI-assisted agricultural market intelligence, net-return-based market
 recommendation and farmer–buyer–transport connectivity platform for Karnataka.
 
-> **Status: Phase 8 complete, plus real-data markets and crops from the price feed (version 0.11.0: 68 APMC markets, 75 crops, and a price map).** Registration and login (JWT, BCrypt), four roles, admin verification,
+> **Status: Phase 8 complete, plus real-data markets and crops from the price feed (version 0.14.0: 68 APMC markets, 75 crops, a price map, read-aloud in Kannada and English with an optional online Kannada voice, and a 7-day district weather forecast).** Registration and login (JWT, BCrypt), four roles, admin verification,
 > audit log and a full Kannada/English interface (Phase 2); crops, APMC markets and daily
 > prices with source, date and DEMO labels, admin CSV upload and price history (Phase 3);
 > and an explainable net-return calculator that compares markets after transport, loading,
@@ -53,7 +53,10 @@ Step-by-step instructions: `docs/guides/02-phase1-connect-frontend-backend.md` (
 `docs/guides/10-phase8-deployment-docs-report.md` (Phase 8)
 **`docs/guides/11-demo-ready-real-data.md`** (more markets and vegetables, demo checklist)
 **`docs/guides/12-feed-markets-and-crops.md`** (the rest of the feed names, V9)
-and **`docs/guides/13-price-map.md`** (price map).
+**`docs/guides/13-price-map.md`** (price map)
+**`docs/guides/14-read-aloud.md`** (read aloud)
+**`docs/guides/15-azure-kannada-voice.md`** (online Kannada voice)
+and **`docs/guides/16-district-weather.md`** (district weather).
 
 ## API (full list with roles: `docs/api.md`)
 | Method | URL | What it returns |

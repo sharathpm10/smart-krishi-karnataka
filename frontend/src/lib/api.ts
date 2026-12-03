@@ -71,6 +71,25 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   return data as T
 }
 
+/** POST that returns audio (the online Kannada voice). Errors are read as JSON like apiRequest. */
+export async function apiAudio(path: string, body: unknown): Promise<Blob> {
+  const headers: Record<string, string> = { Accept: 'audio/mpeg, application/json', 'Content-Type': 'application/json' }
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { method: 'POST', headers, body: JSON.stringify(body) })
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Network error')
+  }
+  if (!response.ok) {
+    const err = (safeJson(await response.text()) ?? {}) as { code?: string; message?: string }
+    if (response.status === 401 && token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    throw new ApiError(response.status, err.code ?? 'UNKNOWN', err.message ?? `HTTP ${response.status}`)
+  }
+  return response.blob()
+}
+
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text)
@@ -107,6 +126,36 @@ export interface District {
   centreTown: string | null
   latitude: number | null
   longitude: number | null
+}
+
+/** One forecast day from Open-Meteo (via our backend). Values can be null if the service gave none. */
+export interface WeatherDay {
+  date: string
+  weatherCode: number | null
+  tempMax: number | null
+  tempMin: number | null
+  rainMm: number | null
+  rainChance: number | null
+  windMaxKmh: number | null
+  rain: boolean
+  heavyRain: boolean
+}
+
+export interface WeatherForecast {
+  placeEn: string | null
+  placeKn: string | null
+  latitude: number
+  longitude: number
+  timezone: string
+  fetchedAt: string
+  source: string
+  sourceUrl: string
+  rainMmLimit: number
+  rainChanceLimit: number
+  heavyRainMmLimit: number
+  firstRainDay: string | null
+  rainDays: number
+  days: WeatherDay[]
 }
 
 export interface User {
@@ -913,6 +962,13 @@ export const api = {
   priceSources: (signal?: AbortSignal) => apiRequest<PriceSource[]>('GET', '/api/prices/sources', undefined, signal),
   latestPrices: (cropId: number, districtId?: number, signal?: AbortSignal) =>
     apiRequest<LatestPrices>('GET', `/api/prices/latest?cropId=${cropId}${districtId ? `&districtId=${districtId}` : ''}`, undefined, signal),
+  speechStatus: (signal?: AbortSignal) =>
+    apiRequest<{ kannadaCloud: boolean; provider: string; voice: string }>('GET', '/api/speech/status', undefined, signal),
+  speakKannada: (text: string) => apiAudio('/api/speech/kannada', { text }),
+  weatherDistrict: (districtId: number, signal?: AbortSignal) =>
+    apiRequest<WeatherForecast>('GET', `/api/weather/district/${districtId}`, undefined, signal),
+  weatherPoint: (lat: number, lng: number, signal?: AbortSignal) =>
+    apiRequest<WeatherForecast>('GET', `/api/weather/point?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`, undefined, signal),
   priceMap: (cropId: number, signal?: AbortSignal) =>
     apiRequest<PriceMap>('GET', `/api/prices/map?cropId=${cropId}`, undefined, signal),
   priceHistory: (cropId: number, marketId: number, days: number, signal?: AbortSignal) =>

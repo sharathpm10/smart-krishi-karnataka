@@ -14,7 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Without DATA_GOV_IN_API_KEY the automatic import is simply off, and "Import now" says why. */
+/** Without DATA_GOV_IN_API_KEY the automatic import is simply off, and "Import now" says why. Same for the Kannada voice. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -37,5 +37,14 @@ class PriceFeedNoKeyIntegrationTest {
         mvc.perform(post("/api/admin/price-feed/run").header("Authorization", token))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("NO_API_KEY"));
+
+        // without AZURE_SPEECH_KEY the online Kannada voice is off too (device voices only)
+        mvc.perform(get("/api/speech/status").header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kannadaCloud").value(false));
+        mvc.perform(post("/api/speech/kannada").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"ನಮಸ್ಕಾರ\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("SPEECH_OFF"));
     }
 }

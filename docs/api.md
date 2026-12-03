@@ -4,7 +4,7 @@ All endpoints are under `/api`. Answers are JSON (CSV reports are `text/csv`).
 Send the login token as `Authorization: Bearer <token>`. Errors look like
 `{"code":"PRICE_INVALID","message":"...","fieldErrors":[...]}`; the code is stable and the app translates it.
 
-This list was generated from the controller source code (70 endpoints).
+This list was generated from the controller source code (74 endpoints).
 "Who" comes from the URL rules in `SecurityConfig`: `/api/admin/**` ADMIN, `/api/farmer/**` FARMER, `/api/buyer/**` BUYER, `/api/transport/**` TRANSPORTER. Services also check ownership (for example only an order's own farmer, buyer or transporter can open it) and account status (only verified accounts can trade).
 
 ## Health
@@ -42,6 +42,10 @@ This list was generated from the controller source code (70 endpoints).
 | GET | `/api/admin/prices/imports` | ADMIN | Last 50 uploads |
 | DELETE | `/api/admin/prices/imports/{id}` | ADMIN | Undo an upload and its prices |
 | GET | `/api/prices/latest` | any logged-in user | Latest price per market for a crop, with source, date, DEMO and freshness labels |
+| GET | `/api/speech/status` | any logged-in user | Is the optional online Kannada voice (Azure Speech) set up? |
+| POST | `/api/speech/kannada` | any logged-in user | Kannada text (max 1000 characters) to MP3 audio, used only when the device has no Kannada voice; 60 per user per hour |
+| GET | `/api/weather/district/{id}` | any logged-in user | 7-day forecast for a district's headquarters town from Open-Meteo (free, no key), with rain and heavy-rain days marked; cached 60 minutes |
+| GET | `/api/weather/point?lat=&lng=` | any logged-in user | The same forecast for a point inside Karnataka (used for the best market in net return) |
 | GET | `/api/prices/map` | any logged-in user | Every market with a location and its latest price for one crop (price map) |
 | GET | `/api/prices/history` | any logged-in user | Daily price history of a crop in a market |
 | GET | `/api/prices/sources` | any logged-in user | Price sources with DEMO flag |

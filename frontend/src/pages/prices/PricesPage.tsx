@@ -9,6 +9,7 @@ import { PriceHistoryPanel } from './PriceHistoryPanel'
 import { ForecastPanel } from '../insights/ForecastPanel'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/AuthContext'
+import { SpeakButton, pricesSpeech } from '../../components/SpeakButton'
 
 export function DemoBadge() {
   const { t } = useTranslation()
@@ -128,6 +129,13 @@ export function PricesPage() {
         </Alert>
       )}
 
+      {data && data.rows.length > 0 && (
+        <SpeakButton
+          key={`${data.cropId}-${districtId ?? 'all'}`}
+          build={(tt, l) => pricesSpeech(tt, l, { en: data.cropNameEn, kn: data.cropNameKn }, uniqueByMarket(data.rows))}
+        />
+      )}
+
       {prices.state.kind !== 'success' ? (
         <LoadingOrError kind={prices.state.kind} message={prices.state.kind === 'error' ? errorMessage(prices.state.error) : undefined} onRetry={prices.retry} />
       ) : data && data.rows.length === 0 ? (
@@ -236,4 +244,19 @@ export function PricesPage() {
       )}
     </div>
   )
+}
+
+/**
+ * One row per market for reading aloud: a real price beats a DEMO price for the same market
+ * (the same rule as the price map and the net-return calculator), then highest price first.
+ */
+function uniqueByMarket(rows: PriceRow[]) {
+  const best = new Map<number, PriceRow>()
+  for (const r of rows) {
+    const b = best.get(r.marketId)
+    if (!b || (b.demo && !r.demo) || (b.demo === r.demo && r.modalPrice > b.modalPrice)) best.set(r.marketId, r)
+  }
+  return [...best.values()]
+    .sort((a, b) => b.modalPrice - a.modalPrice)
+    .map((r) => ({ nameEn: r.marketNameEn, nameKn: r.marketNameKn, modal: r.modalPrice, daysOld: r.daysOld, demo: r.demo }))
 }

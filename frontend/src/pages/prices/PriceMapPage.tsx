@@ -8,6 +8,7 @@ import { Alert, Button, Card, Field, Select, useErrorMessage } from '../../compo
 import { MarketMap, SHADES, bandOf, bands, type MapPoint } from '../../components/MarketMap'
 import { LoadingOrError } from '../dashboards/DashboardParts'
 import { DemoBadge } from './PricesPage'
+import { SpeakButton, pricesSpeech } from '../../components/SpeakButton'
 
 /** Price map: every APMC market on a map of Karnataka, coloured by its latest price for one crop. */
 export function PriceMapPage() {
@@ -172,6 +173,14 @@ export function PriceMapPage() {
                 <h2 className="px-5 pt-4 text-lg font-semibold">
                   {t('priceMap.listTitle', { crop: kn ? data.cropNameKn : data.cropNameEn, count: withPrice.length, total: data.markets.length })}
                 </h2>
+                <SpeakButton
+                  key={data.cropId}
+                  className="px-5 pt-3"
+                  build={(tt, l) =>
+                    pricesSpeech(tt, l, { en: data.cropNameEn, kn: data.cropNameKn },
+                      withPrice.map((m) => ({ nameEn: m.marketNameEn, nameKn: m.marketNameKn, modal: m.price!.modalPrice, daysOld: m.price!.daysOld, demo: m.price!.demo })))
+                  }
+                />
                 <ol className="divide-y divide-stone-100">
                   {withPrice.map((m, i) => (
                     <li key={m.marketId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">

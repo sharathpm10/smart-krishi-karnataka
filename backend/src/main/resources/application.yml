@@ -43,7 +43,7 @@ server:
     include-stacktrace: never       # never leak internals to users
 
 app:
-  version: 0.11.0
+  version: 0.14.0
   ml-service-url: ${ML_SERVICE_URL:http://localhost:8000}
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   routing:
@@ -60,6 +60,22 @@ app:
     zone: Asia/Kolkata
     timeout-seconds: 30
     max-pages: 20                                  # at most 20 x 1000 records per run
+  speech:                                        # OPTIONAL online Kannada voice (see docs/guides/15-...)
+    azure-key: ${AZURE_SPEECH_KEY:}               # SECRET, only in .env. Empty = device voices only
+    azure-region: ${AZURE_SPEECH_REGION:centralindia}
+    voice: ${AZURE_SPEECH_VOICE:kn-IN-SapnaNeural}
+    base-url: ${AZURE_SPEECH_BASE_URL:}
+    max-chars: 1000
+    per-user-per-hour: 60
+    timeout-seconds: 15
+  weather:                                       # 7-day forecast from Open-Meteo (free, no key; see docs/guides/16-...)
+    enabled: ${WEATHER_ENABLED:true}
+    base-url: ${WEATHER_BASE_URL:https://api.open-meteo.com}
+    cache-minutes: 60
+    timeout-seconds: 10
+    rain-mm: 5.0                                 # a day with 5 mm or more counts as rain
+    rain-chance: 70                              # ... or a 70% or higher chance of rain
+    heavy-rain-mm: 20.0                          # 20 mm or more = heavy rain
   security:
     jwt-secret: ${JWT_SECRET:}                     # REQUIRED: 32+ random characters, only in .env
     jwt-expiry-minutes: ${JWT_EXPIRY_MINUTES:120}  # login lasts 2 hours

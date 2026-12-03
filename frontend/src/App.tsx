@@ -11,6 +11,7 @@ import { BuyerDashboard } from './pages/dashboards/BuyerDashboard'
 import { TransportDashboard } from './pages/dashboards/TransportDashboard'
 import { AdminDashboard } from './pages/dashboards/AdminDashboard'
 import { PriceMapPage } from './pages/prices/PriceMapPage'
+import { WeatherPage } from './pages/weather/WeatherPage'
 import { PricesPage } from './pages/prices/PricesPage'
 import { AdminPricesPage } from './pages/prices/AdminPricesPage'
 import { NetReturnPage } from './pages/netreturn/NetReturnPage'
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       { path: '/admin/prices', element: <RequireRole role="ADMIN"><AdminPricesPage /></RequireRole> },
       { path: '/prices', element: <RequireRole><PricesPage /></RequireRole> },
       { path: '/prices/map', element: <RequireRole><PriceMapPage /></RequireRole> },
+      { path: '/weather', element: <RequireRole><WeatherPage /></RequireRole> },
       { path: '/net-return', element: <RequireRole><NetReturnPage /></RequireRole> },
       { path: '/farmer/listings', element: <RequireRole role="FARMER"><FarmerListingsPage /></RequireRole> },
       { path: '/buyer/market', element: <RequireRole role="BUYER"><MarketplacePage /></RequireRole> },

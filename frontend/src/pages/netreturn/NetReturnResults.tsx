@@ -4,7 +4,9 @@ import type { EstimateRequest, EstimateResponse, MarketResult } from '../../lib/
 import { formatDate, formatRupees } from '../../lib/format'
 import { Alert, Card } from '../../components/ui'
 import { DemoBadge } from '../prices/PricesPage'
+import { SpeakButton } from '../../components/SpeakButton'
 import { MarketMap, SHADES, bandOf, bands, type MapPoint } from '../../components/MarketMap'
+import { MarketRainNote } from '../../components/Weather'
 
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${formatRupees(Math.abs(n))}`
 
@@ -59,6 +61,23 @@ export function NetReturnResults({ result }: { result: EstimateResponse }) {
                 </p>
               )}
               {nearest && nearest.marketId === best.marketId && <p className="mt-1 text-stone-700">{t('netReturn.bestIsNearest')}</p>}
+              <MarketRainNote lat={best.latitude} lng={best.longitude} name={kn ? best.marketNameKn : best.marketNameEn} />
+              <SpeakButton
+                key={`${r.cropId}-${r.quantityQuintal}-${best.marketId}-${best.netReturn}`}
+                className="mt-3"
+                build={(tt, l) => {
+                  const nm = (m: MarketResult) => (l === 'kn' ? m.marketNameKn : m.marketNameEn)
+                  const parts = [
+                    tt('speak.netBest', { crop: l === 'kn' ? r.cropNameKn : r.cropNameEn, q: r.quantityQuintal, market: nm(best), net: Math.round(best.netReturn), km: Math.round(best.distanceKm) }),
+                  ]
+                  if (nearest && nearest.marketId !== best.marketId)
+                    parts.push(tt('speak.netVsNearest', { market: nm(nearest), diff: Math.round(best.differenceVsNearest) }))
+                  if (nearest && nearest.marketId === best.marketId) parts.push(tt('speak.netBestIsNearest'))
+                  if (r.anyDemo) parts.push(tt('speak.netDemo'))
+                  parts.push(tt('speak.netEnd'))
+                  return parts.join(' ')
+                }}
+              />
             </Card>
           )}
           <NetReturnMap result={r} />

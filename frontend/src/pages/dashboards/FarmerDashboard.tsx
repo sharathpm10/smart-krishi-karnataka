@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useErrorMessage } from '../../components/ui'
+import { DistrictWeatherCard } from '../../components/Weather'
 import { AccountCard, ComingSoonGrid, DashboardHeader, FeatureLinkCard, LoadingOrError } from './DashboardParts'
 
 /** Kept deliberately simple: big text, few choices. */
@@ -19,6 +20,7 @@ export function FarmerDashboard() {
     <div className="space-y-6">
       <DashboardHeader user={p.user} />
       <AccountCard user={p.user} rows={[[t('dashboard.village'), p.village], [t('dashboard.taluk'), p.taluk]]} />
+      {p.user.districtId !== null && <DistrictWeatherCard districtId={p.user.districtId} />}
       <ComingSoonGrid>
         <FeatureLinkCard icon="📊" title={t('dashboard.farmer.prices')} text={t('dashboard.farmer.pricesText')} to="/prices" />
         <FeatureLinkCard icon="🧮" title={t('dashboard.farmer.compare')} text={t('dashboard.farmer.compareText')} to="/net-return" cta={t('dashboard.openCalculator')} />
